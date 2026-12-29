@@ -58,6 +58,18 @@ h1 {
 .answer p { margin: 0; overflow-wrap: anywhere; }
 .answer h2 { overflow-wrap: anywhere; }
 
+.answer-places { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.answer-places:empty { display: none; }
+.answer-places button {
+  width: 100%;
+  padding: 6px 10px;
+  text-align: start;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-inline-start: 8px solid var(--own);
+  border-radius: 6px;
+}
+
 .ask { margin-bottom: 14px; }
 .ask label { display: block; margin-bottom: 6px; font-weight: 700; color: var(--navy); }
 .ask-row { display: flex; gap: 8px; }

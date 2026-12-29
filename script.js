@@ -51,14 +51,37 @@ const PLACES = [
     sells: ["fabrics", "crafts", "gifts", "jewelry", "fashion"],
     description: "מדרחוב עם חנויות בדים, ופעמיים בשבוע גם יריד של אמנים ויוצרים." },
   { id: "flea-market", color: "#6d4c2f", name: "שוק הפשפשים", en: "Jaffa Flea Market", short: "שוק הפשפשים", category: "shopping", kind: "street", lat: 32.0536, lng: 34.7563, kids: false,
-    sells: ["vintage", "furniture", "home", "jewelry", "gifts", "designers"],
+    sells: ["vintage", "secondhand", "furniture", "home", "jewelry", "gifts", "designers"],
     description: "סמטאות ביפו עם יד שנייה, עתיקות ורהיטים, לצד בוטיקים ומסעדות." },
   { id: "kikar-hamedina", color: "#455a64", name: "כיכר המדינה", en: "Kikar HaMedina", short: "כיכר המדינה", category: "shopping", kind: "street", lat: 32.0869, lng: 34.7898, kids: false,
     sells: ["luxury", "fashion", "designers", "shoes", "jewelry"],
     description: "חנויות יוקרה סביב הכיכר. באזור יש עבודות בנייה, אז כדאי לבדוק מראש מה פתוח." },
   { id: "herzl-street", color: "#6b6b00", name: "רחוב הרצל", en: "Herzl Street", short: "הרצל", category: "shopping", kind: "street", lat: 32.0573, lng: 34.7707, kids: false,
     sells: ["furniture", "home"],
-    description: "החלק הדרומי של הרחוב, עם חנויות רהיטים ועיצוב הבית." }
+    description: "החלק הדרומי של הרחוב, עם חנויות רהיטים ועיצוב הבית." },
+
+  // חנויות מסוימות (store), עם כתובת
+  { id: "chelsy", color: "#8e24aa", name: "צ'לסי", en: "Chelsy True Closet", short: "צ'לסי", category: "shopping", kind: "street", store: true, lat: 32.0626, lng: 34.7762, kids: false,
+    sells: ["secondhand"], address: "מקווה ישראל 22",
+    description: "חנות יד שנייה גדולה, עם בגדים מסודרים לפי צבע. אפשר גם להביא בגדים למכירה." },
+  { id: "aderet", color: "#00798c", name: "אדרת", en: "Aderet", short: "אדרת", category: "shopping", kind: "street", store: true, lat: 32.0759, lng: 34.7721, kids: false,
+    sells: ["secondhand"], address: "בוגרשוב 53",
+    description: "חנות ותיקה לבגדים ואקססוריז יד שנייה ווינטג', כולל מותגים." },
+  { id: "flashback", color: "#d32f2f", name: "פלאשבק", en: "Flashback Vintage", short: "פלאשבק", category: "shopping", kind: "street", store: true, lat: 32.0763, lng: 34.7772, kids: false,
+    sells: ["secondhand"], address: "המלך ג'ורג' 72",
+    description: "מבחר גדול של בגדי וינטג': שמלות, ג'ינסים ומעילי ניינטיז." },
+  { id: "wizo", color: "#33691e", name: "הביגודית של ויצ\"ו", en: "Bigudit WIZO", short: "הביגודית", category: "shopping", kind: "street", store: true, lat: 32.0728, lng: 34.7742, kids: true,
+    sells: ["secondhand"], address: "המלך ג'ורג' 35",
+    description: "בגדי יד שנייה לכל המשפחה במחירים נמוכים." },
+  { id: "seekers", color: "#283593", name: "סיקרס וינטג'", en: "Seekers Vintage", short: "סיקרס", category: "shopping", kind: "street", store: true, lat: 32.0677, lng: 34.7696, kids: false,
+    sells: ["secondhand"], address: "רמב\"ם 14",
+    description: "חנות בגדי וינטג' ליד נחלת בנימין ושוק הכרמל." },
+  { id: "sheket", color: "#37474f", name: "שקט וינטג'", en: "Sheket Vintage", short: "שקט וינטג'", category: "shopping", kind: "street", store: true, lat: 32.0687, lng: 34.7752, kids: false,
+    sells: ["secondhand"], address: "שינקין 46",
+    description: "חנות בגדי יד שנייה ווינטג' ברחוב שינקין." },
+  { id: "buy-kilo", color: "#b34700", name: "ביי קילו", en: "Buy Kilo", short: "ביי קילו", category: "shopping", kind: "street", store: true, lat: 32.0559, lng: 34.7709, kids: false,
+    sells: ["secondhand"], address: "הרצל 81",
+    description: "בגדי יד שנייה ווינטג' שנמכרים לפי משקל." }
 ];
 
 /* מה אפשר לקנות. words הן מילים שאנשים מחפשים. חסרה מילה? מוסיפים אותה כאן. */
@@ -79,6 +102,7 @@ const GOODS = {
   fabrics: { label: "בדים", words: "בדים בד תפירה כפתורים" },
   crafts: { label: "עבודות יד", words: "יוצרים אמנים אמנות קרמיקה עבודת-יד ציור" },
   vintage: { label: "יד שנייה ועתיקות", words: "וינטג' וינטאג' עתיקות עתיק יד-שנייה יד-שניה תקליטים אספנות" },
+  secondhand: { label: "בגדי יד שנייה", words: "בגדים וינטג' וינטאג' יד-שנייה יד-שניה יד-2 משומש משומשים" },
   furniture: { label: "רהיטים", words: "רהיטים רהיט ריהוט ספה שולחן כיסא מיטה ארון" },
   home: { label: "עיצוב הבית", words: "בית מטבח מנורה תאורה שטיח כלי-בית מצעים דקורציה" }
 };
@@ -196,6 +220,11 @@ function buildList() {
     button.className = colorClass(place);
     if (place.color) button.style.setProperty("--own", place.color);
     button.append(name, english);
+    if (place.address) {
+      const address = document.createElement("span");
+      address.textContent = place.address;
+      button.append(address);
+    }
     if (place.sells) {
       const goods = document.createElement("span");
       goods.textContent = goodsOf(place).join(" · ");
@@ -233,7 +262,9 @@ function refreshPlaces() {
 
 $("filters").addEventListener("click", (event) => {
   const button = event.target.closest("button");
-  if (button) setFilter(button.dataset.filter);
+  if (!button) return;
+  setFilter(button.dataset.filter);
+  if (currentFilter === "shopping") updateShopSearch();
 });
 
 function selectPlace(place) {
@@ -261,7 +292,8 @@ let shopKind = "all";
 let shopMatches = new Set(PLACES.filter((place) => place.kind).map((place) => place.id));
 
 const FILLER_WORDS = new Set(("אני אנחנו מחפש מחפשת מחפשים רוצה רוצים צריך צריכה לקנות קניות לקנייה איפה אפשר יש " +
-  "חנות חנויות של עם לי לנו את זה משהו קצת טוב טובה טובים יפה יפים חדש חדשה חדשים בתל אביב או גם").split(" ").map(simplify));
+  "חנות חנויות של עם לי לנו את זה משהו קצת טוב טובה טובים יפה יפים חדש חדשה חדשים בתל אביב או גם " +
+  "היכן לאן כדאי ללכת מוצאים למצוא נמצא נמצאת נמצאות חניות מה ומה שם שמות השם השמות כתובת כתובות").split(" ").map(simplify));
 
 // "נעליים", "נעלי" ו"נעל" הופכות לאותה צורה, כדי שהחיפוש ימצא את כולן
 function simplify(word) {
@@ -270,6 +302,9 @@ function simplify(word) {
   const short = letters.replace(/(יימ|ימ|יות|ות|ה|ת|י)$/, "");
   return short.length >= 3 ? short : letters; // מילים קצרות כמו "כלה" ו"כלי" לא מקצרים
 }
+
+// גם עם אות בהתחלה: "החנויות", "ואיפה"
+const isFiller = (word) => FILLER_WORDS.has(simplify(word)) || (/^[הולבש]/.test(word) && FILLER_WORDS.has(simplify(word.slice(1))));
 
 const splitWords = (text) => text.split(/[\s,.?!\-־/]+/).filter((word) => simplify(word));
 
@@ -285,15 +320,21 @@ const shopWords = new Map(PLACES.filter((place) => place.kind).map((place) => [
   splitWords([place.name, place.en, place.kind === "mall" ? "קניון קניונים" : "רחוב שוק", ...place.sells.flatMap((key) => [GOODS[key].label, GOODS[key].words])].join(" ")).map(simplify)
 ]));
 
-function findShops(query, kind) {
+// exact אומר שכל מילות החיפוש נמצאו. אם לא, מחזירים את המקומות שמתאימים להכי הרבה מילים.
+function matchShops(query, kind) {
   const shops = PLACES.filter((place) => place.kind && (kind === "all" || place.kind === kind));
   const allWords = splitWords(query);
-  const words = allWords.filter((word) => !FILLER_WORDS.has(simplify(word)));
-  if (!words.length) return query.trim() && !allWords.length ? [] : shops;
-  const has = (place) => (word) => shopWords.get(place.id).some((known) => wordsMatch(word, known));
-  const all = shops.filter((place) => words.every(has(place)));
-  return all.length ? all : shops.filter((place) => words.some(has(place)));
+  const words = allWords.filter((word) => !isFiller(word));
+  if (!words.length) return query.trim() && !allWords.length ? { found: [], exact: false } : { found: shops, exact: false };
+  const score = (place) => words.filter((word) => shopWords.get(place.id).some((known) => wordsMatch(word, known))).length;
+  const best = Math.max(0, ...shops.map(score));
+  const found = best ? shops.filter((place) => score(place) === best) : [];
+  // בחיפוש של יד שנייה, חנויות עם שם וכתובת מופיעות קודם
+  if (found.every((place) => place.sells.includes("secondhand"))) found.sort((a, b) => Boolean(b.store) - Boolean(a.store));
+  return { found, exact: best === words.length };
 }
+
+const findShops = (query, kind) => matchShops(query, kind).found;
 
 function updateShopSearch() {
   const query = $("shopSearch").value.trim();
@@ -310,6 +351,16 @@ function updateShopSearch() {
   $("shopAsk").hidden = !query || !keys.gemini;
   $("shopAsk").textContent = `לשאול את המדריך על "${query}"`;
   refreshPlaces();
+}
+
+// מציג בטאב "שופינג" רק את המקומות שהמדריך מצא
+function showGuideShops(places) {
+  $("shopSearch").value = "";
+  shopKind = "all";
+  updateShopSearch();
+  shopMatches = new Set(places.map((place) => place.id));
+  $("shopStatus").textContent = `המדריך מצא ${places.length} מקומות. לחיצה על "הכול" כאן מחזירה את כל הרשימה.`;
+  setFilter("shopping");
 }
 
 function clearShopSearch() {
@@ -413,6 +464,11 @@ function showOnMap(place) {
   const content = document.createElement("div");
   content.className = "info";
   content.append(description);
+  if (place.address) {
+    const address = document.createElement("p");
+    address.textContent = "כתובת: " + place.address + ". כדאי לבדוק שעות לפני שמגיעים.";
+    content.append(address);
+  }
   if (place.sells) {
     const goods = document.createElement("p");
     goods.textContent = "מה יש: " + goodsOf(place).join(", ");
@@ -433,14 +489,17 @@ const INSTRUCTIONS = `אתה מדריך טיולים בתל אביב. ענה ע�
 בחר בדיוק מקום אחד מהרשימה, המתאים ביותר לשאלה. אל תמליץ על מקומות שלא ברשימה.
 אם השאלה לא קשורה לטיול, אמור זאת בקצרה והצע מקום אחד מהרשימה.
 אל תמציא שעות פתיחה, מחירים או מזג אוויר נוכחי.
-בשאלות על קניות בחר מקום מקטגוריית שופינג לפי מה שנמכר בו (sells) ולפי סוג המקום (kind) אם המשתמש ביקש, ואל תמציא שמות של חנויות.
-החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"placeId": "ה-id של המקום מהרשימה", "answer": "תשובה בעברית, עד שני משפטים קצרים"}
+בשאלות על קניות בחר מקום מקטגוריית שופינג לפי מה שנמכר בו (sells) ולפי סוג המקום (kind) אם המשתמש ביקש.
+ענה ישר ולעניין. אם שאלו איפה יש חנויות או מה השמות שלהן, ציין ב-answer את השמות המדויקים והכתובות (address) של 2 עד 4 חנויות מתאימות מהרשימה, ושים את כל שאר המקומות המתאימים ב-moreIds.
+מותר לציין רק שמות של חנויות שמופיעות ברשימה. אם אין ברשימה חנות מתאימה, אמור במפורש שאין לך שם של חנות, והפנה לרחוב או לקניון המתאים ביותר.
+החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"placeId": "ה-id של המקום מהרשימה", "answer": "תשובה בעברית, עד שלושה משפטים קצרים", "moreIds": ["id של עוד מקומות מהרשימה שמתאימים לשאלה, או רשימה ריקה"]}
 רשימת המקומות:
 ${JSON.stringify(PLACES.map((place) => ({
   id: place.id, name: place.name, category: CATEGORY_NAMES[place.category],
   description: place.description, suitableForKids: place.kids,
   kind: place.kind && (place.kind === "mall" ? "קניון" : "חנויות רחוב"),
-  sells: place.sells && goodsOf(place)
+  sells: place.sells && goodsOf(place),
+  address: place.address
 })))}`;
 
 // שגיאה עם סוג, כדי לדעת איזו הודעה להציג
@@ -507,7 +566,9 @@ function parseAnswer(text) {
       }
       const place = PLACES.find((item) => item.id === data.placeId);
       if (place && typeof data.answer === "string" && data.answer.trim()) {
-        return { place, answer: data.answer.trim() };
+        const moreIds = Array.isArray(data.moreIds) ? data.moreIds : [];
+        const more = PLACES.filter((item) => item !== place && moreIds.includes(item.id));
+        return { place, answer: data.answer.trim(), more };
       }
     }
   }
@@ -527,12 +588,31 @@ async function askGuide(question) {
   }
 
   const result = parseAnswer(text);
-  const reply = JSON.stringify({ placeId: result.place.id, answer: result.answer });
+  if (result.place.category === "shopping" && !result.more.length) {
+    // המדריך החזיר מקום אחד בלבד: משלימים מהחיפוש שלנו, אם הוא מצא התאמה מלאה
+    const { found, exact } = matchShops(question, "all");
+    if (exact) result.more = found.filter((place) => place !== result.place);
+  }
+  const reply = JSON.stringify({ placeId: result.place.id, answer: result.answer, moreIds: result.more.map((place) => place.id) });
   chatHistory = [...contents, { role: "model", parts: [{ text: reply }] }].slice(-MAX_HISTORY);
   return result;
 }
 
-function showAnswer(question, text) {
+// places: המקומות שמוצגים ככפתורים מתחת לתשובה
+function showAnswer(question, text, places = []) {
+  $("answerPlaces").replaceChildren(...places.map((place) => {
+    const name = document.createElement("strong");
+    name.textContent = place.name;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.style.setProperty("--own", place.color || `var(--${place.category})`);
+    button.append(name);
+    if (place.address) button.append(", " + place.address);
+    button.addEventListener("click", () => selectPlace(place));
+    const item = document.createElement("li");
+    item.append(button);
+    return item;
+  }));
   $("answerQuestion").textContent = question;
   $("answerText").textContent = text;
   $("answerBox").hidden = false;
@@ -552,9 +632,11 @@ $("askForm").addEventListener("submit", async (event) => {
   button.disabled = $("shopAsk").disabled = true;
   showAnswer(question, "המדריך חושב...");
   try {
-    const { place, answer } = await askGuide(question);
-    showAnswer(question, answer);
+    const { place, answer, more } = await askGuide(question);
+    const places = [place, ...more];
+    showAnswer(question, answer, more.length ? places : []);
     input.value = "";
+    if (more.length && places.every((item) => item.category === "shopping")) showGuideShops(places);
     selectPlace(place);
   } catch (error) {
     if (!(error instanceof ChatError)) console.error(error);

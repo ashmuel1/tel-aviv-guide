@@ -156,6 +156,8 @@ h1 {
 .beach { --sign: var(--beach); }
 .culture { --sign: var(--culture); }
 .shopping-place { --sign: var(--shopping); }
+/* בטאב "שופינג" לכל מקום צבע משלו. המקום שנבחר נשאר צהוב. */
+.shopping-tab .shopping-place:not(.selected) { --sign: var(--own); }
 .places button.selected, .marker.selected { --sign: var(--selected); color: var(--navy); }
 
 .link-button {

@@ -27,35 +27,36 @@ const PLACES = [
   { id: "clock-tower", name: "מגדל השעון ביפו", en: "Jaffa Clock Tower", short: "מגדל השעון", category: "culture", lat: 32.0556, lng: 34.7566, kids: true,
     description: "מגדל היסטורי מתחילת המאה ה-20, בכניסה ליפו העתיקה." },
 
-  // שופינג: kind הוא street (חנויות רחוב) או mall (קניון), ו-sells הוא מה אפשר למצוא שם (לפי GOODS למטה)
-  { id: "dizengoff-center", name: "דיזנגוף סנטר", en: "Dizengoff Center", short: "דיזנגוף סנטר", category: "shopping", kind: "mall", lat: 32.0752, lng: 34.7746, kids: true,
+  // שופינג: kind הוא street (חנויות רחוב) או mall (קניון), sells הוא מה אפשר למצוא שם (לפי GOODS למטה),
+  // ו-color הוא הצבע של המקום בטאב "שופינג", ברשימה ובמפה
+  { id: "dizengoff-center", color: "#1d4ea8", name: "דיזנגוף סנטר", en: "Dizengoff Center", short: "דיזנגוף סנטר", category: "shopping", kind: "mall", lat: 32.0752, lng: 34.7746, kids: true,
     sells: ["fashion", "shoes", "books", "games", "toys", "beauty", "electronics", "gifts"],
     description: "קניון ותיק במרכז העיר, עם רשתות לצד חנויות קטנות ומיוחדות." },
-  { id: "azrieli", name: "קניון עזריאלי", en: "Azrieli Mall", short: "עזריאלי", category: "shopping", kind: "mall", lat: 32.0747, lng: 34.7918, kids: true,
+  { id: "azrieli", color: "#b85000", name: "קניון עזריאלי", en: "Azrieli Mall", short: "עזריאלי", category: "shopping", kind: "mall", lat: 32.0747, lng: 34.7918, kids: true,
     sells: ["fashion", "shoes", "sport", "jewelry", "beauty", "electronics", "toys", "books", "home"],
     description: "קניון גדול וממוזג מתחת למגדלי עזריאלי, ליד תחנת הרכבת השלום." },
-  { id: "tlv-mall", name: "קניון TLV", en: "TLV Fashion Mall", short: "קניון TLV", category: "shopping", kind: "mall", lat: 32.0686, lng: 34.7841, kids: true,
+  { id: "tlv-mall", color: "#c2185b", name: "קניון TLV", en: "TLV Fashion Mall", short: "קניון TLV", category: "shopping", kind: "mall", lat: 32.0686, lng: 34.7841, kids: true,
     sells: ["fashion", "designers", "shoes", "sport", "beauty"],
     description: "קניון שמתמקד באופנה, קרוב לשרונה." },
-  { id: "ramat-aviv", name: "קניון רמת אביב", en: "Ramat Aviv Mall", short: "רמת אביב", category: "shopping", kind: "mall", lat: 32.1122, lng: 34.7958, kids: true,
+  { id: "ramat-aviv", color: "#2e7d32", name: "קניון רמת אביב", en: "Ramat Aviv Mall", short: "רמת אביב", category: "shopping", kind: "mall", lat: 32.1122, lng: 34.7958, kids: true,
     sells: ["fashion", "luxury", "shoes", "jewelry", "beauty", "toys"],
     description: "קניון בצפון העיר, עם מותגי אופנה ויוקרה." },
-  { id: "sheinkin", name: "רחוב שינקין", en: "Sheinkin Street", short: "שינקין", category: "shopping", kind: "street", lat: 32.0691, lng: 34.7733, kids: false,
+  { id: "sheinkin", color: "#7a3390", name: "רחוב שינקין", en: "Sheinkin Street", short: "שינקין", category: "shopping", kind: "street", lat: 32.0691, lng: 34.7733, kids: false,
     sells: ["fashion", "shoes", "jewelry", "gifts"],
     description: "רחוב צעיר עם חנויות בגדים, אקססוריז ובתי קפה." },
-  { id: "dizengoff-street", name: "רחוב דיזנגוף", en: "Dizengoff Street", short: "דיזנגוף", category: "shopping", kind: "street", lat: 32.0863, lng: 34.7750, kids: false,
+  { id: "dizengoff-street", color: "#a81c1c", name: "רחוב דיזנגוף", en: "Dizengoff Street", short: "דיזנגוף", category: "shopping", kind: "street", lat: 32.0863, lng: 34.7750, kids: false,
     sells: ["fashion", "designers", "bridal", "shoes", "jewelry"],
     description: "החלק הצפוני של הרחוב, עם בוטיקים, מעצבים ישראלים ושמלות כלה." },
-  { id: "nahalat-binyamin", name: "נחלת בנימין", en: "Nahalat Binyamin", short: "נחלת בנימין", category: "shopping", kind: "street", lat: 32.0683, lng: 34.7700, kids: true,
+  { id: "nahalat-binyamin", color: "#0f7a72", name: "נחלת בנימין", en: "Nahalat Binyamin", short: "נחלת בנימין", category: "shopping", kind: "street", lat: 32.0683, lng: 34.7700, kids: true,
     sells: ["fabrics", "crafts", "gifts", "jewelry", "fashion"],
     description: "מדרחוב עם חנויות בדים, ופעמיים בשבוע גם יריד של אמנים ויוצרים." },
-  { id: "flea-market", name: "שוק הפשפשים", en: "Jaffa Flea Market", short: "שוק הפשפשים", category: "shopping", kind: "street", lat: 32.0536, lng: 34.7563, kids: false,
+  { id: "flea-market", color: "#6d4c2f", name: "שוק הפשפשים", en: "Jaffa Flea Market", short: "שוק הפשפשים", category: "shopping", kind: "street", lat: 32.0536, lng: 34.7563, kids: false,
     sells: ["vintage", "furniture", "home", "jewelry", "gifts", "designers"],
     description: "סמטאות ביפו עם יד שנייה, עתיקות ורהיטים, לצד בוטיקים ומסעדות." },
-  { id: "kikar-hamedina", name: "כיכר המדינה", en: "Kikar HaMedina", short: "כיכר המדינה", category: "shopping", kind: "street", lat: 32.0869, lng: 34.7898, kids: false,
+  { id: "kikar-hamedina", color: "#455a64", name: "כיכר המדינה", en: "Kikar HaMedina", short: "כיכר המדינה", category: "shopping", kind: "street", lat: 32.0869, lng: 34.7898, kids: false,
     sells: ["luxury", "fashion", "designers", "shoes", "jewelry"],
     description: "חנויות יוקרה סביב הכיכר. באזור יש עבודות בנייה, אז כדאי לבדוק מראש מה פתוח." },
-  { id: "herzl-street", name: "רחוב הרצל", en: "Herzl Street", short: "הרצל", category: "shopping", kind: "street", lat: 32.0573, lng: 34.7707, kids: false,
+  { id: "herzl-street", color: "#6b6b00", name: "רחוב הרצל", en: "Herzl Street", short: "הרצל", category: "shopping", kind: "street", lat: 32.0573, lng: 34.7707, kids: false,
     sells: ["furniture", "home"],
     description: "החלק הדרומי של הרחוב, עם חנויות רהיטים ועיצוב הבית." }
 ];
@@ -193,6 +194,7 @@ function buildList() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = colorClass(place);
+    if (place.color) button.style.setProperty("--own", place.color);
     button.append(name, english);
     if (place.sells) {
       const goods = document.createElement("span");
@@ -214,6 +216,7 @@ function setFilter(filter) {
     button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
   }
   $("shopping").hidden = filter !== "shopping";
+  document.body.classList.toggle("shopping-tab", filter === "shopping");
   refreshPlaces();
 }
 
@@ -369,6 +372,7 @@ window.initMap = function () {
   for (const place of PLACES) {
     const sign = document.createElement("div");
     sign.className = "marker " + colorClass(place);
+    if (place.color) sign.style.setProperty("--own", place.color);
     sign.textContent = place.short;
 
     const marker = new google.maps.marker.AdvancedMarkerElement({

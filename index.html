@@ -25,8 +25,13 @@
       <label for="question">שאלו את המדריך</label>
       <div class="ask-row">
         <input id="question" type="text" placeholder="איפה כדאי לאכול עם ילדים?" autocomplete="off" maxlength="500">
+        <button id="micButton" type="button" class="mic" data-state="idle" aria-label="לשאול בקול" title="לשאול בקול">
+          <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.1A8 8 0 0 0 20 12h-2Z"/></svg>
+          <svg class="stop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>
+        </button>
         <button id="askButton" type="submit">שאלו</button>
       </div>
+      <p id="voiceStatus" class="voice-status" data-state="idle" role="status"></p>
     </form>
     <p id="chatNotice" class="notice" hidden></p>
 

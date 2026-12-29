@@ -121,6 +121,19 @@
       <button id="shopAsk" type="button" class="shop-ask" hidden></button>
     </section>
 
+    <!-- מסלול הליכה. מופיע אחרי שמוסיפים מקום מהרשימה -->
+    <section id="routeBox" class="route-box" aria-label="מסלול הליכה" hidden>
+      <h2>מסלול הליכה</h2>
+      <ol id="routeStops" class="route-stops"></ol>
+      <p id="routeTotal" class="route-total" hidden></p>
+      <p id="routeStatus" class="trip-status" role="status"></p>
+      <p id="routeWarning" class="route-warning" hidden>ייתכן שבחלק מהדרך אין מדרכה או שביל מסודר.</p>
+      <div class="route-actions">
+        <button id="routeCalc" type="button" class="trip-submit">חישוב מסלול</button>
+        <button id="routeClear" type="button" class="trip-clear">ניקוי המסלול</button>
+      </div>
+    </section>
+
     <ul id="placeList" class="places"></ul>
 
     <button id="changeKeys" type="button" class="link-button">החלפת מפתחות</button>

@@ -330,6 +330,7 @@ function describeConditions({ weather, time, imagined, dark, noSea }) {
 let currentFilter = "all";
 let selectedId = null;
 const listButtons = new Map();
+const addButtons = new Map(); // כפתורי "הוספה למסלול"
 
 function isVisible(place) {
   if (currentFilter === "all") return true;
@@ -350,7 +351,7 @@ function buildList() {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = colorClass(place);
+    button.className = "place " + colorClass(place);
     if (place.color) button.style.setProperty("--own", place.color);
     button.append(name, english);
     if (place.address) {
@@ -365,8 +366,14 @@ function buildList() {
     }
     button.addEventListener("click", () => selectPlace(place));
 
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "add-stop";
+    add.addEventListener("click", () => toggleRouteStop(place));
+    addButtons.set(place.id, add);
+
     const item = document.createElement("li");
-    item.append(button);
+    item.append(button, add);
     $("placeList").append(item);
     listButtons.set(place.id, button);
   }
@@ -583,7 +590,7 @@ window.initMap = function () {
   // אם כבר נבחר מקום לפני שהמפה נטענה
   const selected = PLACES.find((place) => place.id === selectedId);
   if (selected) selectPlace(selected);
-  if (trip) showTripDay(tripDay);
+  if (overlay) drawOverlay();
   if (photoPlace) showPhotoOnMap();
 };
 
@@ -1035,7 +1042,8 @@ if (window.speechSynthesis) speechSynthesis.getVoices(); // מתחיל לטעו�
 /* ========== תכנון טיול ========== */
 let trip = null; // הימים, ובכל יום רשימת עצירות: { place, start, end, reason }
 let tripDay = 0;
-let tripLine = null;
+let overlay = null; // מה מוצג על המפה עם מספרים וקו: "trip", "route" או כלום
+let overlayLine = null;
 
 const TRIP_INSTRUCTIONS = `אתה מתכנן טיולים בתל אביב. בנה לוח זמנים לפי שעות, רק מהמקומות שברשימה.
 כללים:
@@ -1060,9 +1068,15 @@ const TRIP_MESSAGES = {
   other: "משהו השתבש בבניית התוכנית. מחכים רגע ולוחצים שוב."
 };
 
-// המספר של המקום ביום שמוצג עכשיו, או 0 אם הוא לא עצירה
+function overlayStops() {
+  if (overlay === "trip") return trip[tripDay].map((stop) => stop.place);
+  if (overlay === "route") return routeResult.stops;
+  return [];
+}
+
+// המספר של המקום במה שמוצג עכשיו על המפה, או 0 אם הוא לא עצירה
 function stopNumber(id) {
-  return trip ? trip[tripDay].findIndex((stop) => stop.place.id === id) + 1 : 0;
+  return overlayStops().findIndex((place) => place.id === id) + 1;
 }
 
 // בודק שהתוכנית תקינה. מחזיר null אם משהו לא בסדר.
@@ -1132,7 +1146,9 @@ $("tripForm").addEventListener("submit", async (event) => {
   setTripStatus("בונים לכם תוכנית, זה יכול לקחת קצת זמן...", "loading");
   try {
     const text = await askModel([{ role: "user", parts: [{ text: request }] }], TRIP_INSTRUCTIONS);
-    trip = parseTrip(text, dayCount);
+    const days = parseTrip(text, dayCount);
+    trip = days;
+    tripDay = 0;
     setTripStatus("");
     openTripForm(false);
     setFilter("all");
@@ -1187,12 +1203,13 @@ function showTripDay(index) {
   $("tripPlan").hidden = false;
 
   if (infoWindow) infoWindow.close();
+  overlay = "trip";
   highlight(null);
-  drawTrip();
+  drawOverlay();
 }
 
-// מספרים על השלטים, שאר השלטים חלשים יותר, וקו בין העצירות
-function drawTrip() {
+// מספרים על השלטים וקו בין העצירות. בתוכנית טיול שאר השלטים חלשים יותר.
+function drawOverlay() {
   for (const place of PLACES) {
     const marker = markers.get(place.id);
     if (!marker) continue;
@@ -1204,16 +1221,22 @@ function drawTrip() {
       badge.textContent = number;
       marker.content.prepend(badge);
     }
-    marker.content.classList.toggle("faded", Boolean(trip) && !number);
+    marker.content.classList.toggle("faded", overlay === "trip" && !number);
   }
   refreshPlaces();
 
-  if (tripLine) tripLine.setMap(null);
-  tripLine = null;
-  if (!map || !trip) return;
+  if (overlayLine) overlayLine.setMap(null);
+  overlayLine = null;
+  if (!map || !overlay) return;
 
-  const path = trip[tripDay].map(({ place }) => ({ lat: place.lat, lng: place.lng }));
-  tripLine = new google.maps.Polyline({ map, path, strokeColor: "#14244b", strokeOpacity: 0.85, strokeWeight: 4 });
+  const isRoute = overlay === "route";
+  const path = isRoute ? routeResult.path : overlayStops().map(({ lat, lng }) => ({ lat, lng }));
+  overlayLine = new google.maps.Polyline({
+    map, path,
+    strokeColor: isRoute ? "#1d4ea8" : "#14244b",
+    strokeOpacity: isRoute && routeResult.estimated ? 0.45 : 0.85, // קו משוער חלש יותר
+    strokeWeight: isRoute ? 5 : 4
+  });
   const lats = path.map((point) => point.lat);
   const lngs = path.map((point) => point.lng);
   const margin = 0.002; // שלא נתקרב יותר מדי כשהעצירות צמודות
@@ -1227,14 +1250,210 @@ $("tripClear").addEventListener("click", () => {
   trip = null;
   tripDay = 0;
   $("tripPlan").hidden = true;
+  if (overlay === "trip") closeOverlay(routeResult ? "route" : null);
+  $("tripToggle").focus();
+});
+
+// מסיר את מה שמוצג, ועובר למסלול או לתוכנית אם יש. אחרת המפה חוזרת למצב הרגיל.
+function closeOverlay(next) {
+  overlay = next;
   if (infoWindow) infoWindow.close();
   highlight(null);
-  drawTrip();
-  if (map) {
+  drawOverlay();
+  if (map && !overlay) {
     map.setCenter(TEL_AVIV);
     map.setZoom(13);
   }
-  $("tripToggle").focus();
+}
+
+/* ========== מסלול הליכה ========== */
+const ROUTES_URL = "https://routes.googleapis.com/directions/v2:computeRoutes";
+const MAX_ROUTE_STOPS = 5;
+
+let routeStops = []; // לפי סדר הבחירה. הראשון הוא נקודת ההתחלה
+let routeResult = null; // { stops, legs, meters, seconds, path, estimated }
+let routeLoading = false;
+let routeTurn = 0; // כדי להתעלם מתשובה על מסלול שכבר השתנה
+
+// מרחק אווירי במטרים
+function airDistance(a, b) {
+  const rad = Math.PI / 180;
+  const half = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(half));
+}
+
+const airLegs = (stops) => stops.slice(1).map((stop, i) => airDistance(stops[i], stop));
+const sum = (numbers) => numbers.reduce((total, number) => total + number, 0);
+
+function allOrders(items) {
+  if (items.length < 2) return [items];
+  return items.flatMap((item, i) => allOrders(items.filter((_, j) => j !== i)).map((rest) => [item, ...rest]));
+}
+
+// העצירה הראשונה קבועה. בודקים את כל הסדרים של השאר (24 לכל היותר).
+function shortestOrder([first, ...others]) {
+  let best = null;
+  let bestLength = Infinity;
+  for (const order of allOrders(others)) {
+    const stops = [first, ...order];
+    const length = sum(airLegs(stops));
+    if (length < bestLength) [best, bestLength] = [stops, length];
+  }
+  return best;
+}
+
+async function fetchRoute(stops) {
+  const points = stops.map(({ lat, lng }) => ({ location: { latLng: { latitude: lat, longitude: lng } } }));
+  const response = await fetch(ROUTES_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": keys.maps,
+      "X-Goog-FieldMask": "routes.legs.distanceMeters,routes.legs.duration,routes.distanceMeters,routes.duration,routes.polyline.geoJsonLinestring"
+    },
+    body: JSON.stringify({
+      origin: points[0],
+      destination: points.at(-1),
+      intermediates: points.slice(1, -1),
+      travelMode: "WALK",
+      polylineEncoding: "GEO_JSON_LINESTRING",
+      languageCode: "he"
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error("מסלול: " + response.status);
+
+  const route = (await response.json()).routes[0];
+  const read = ({ distanceMeters = 0, duration = "0s" }) => ({ meters: distanceMeters, seconds: parseFloat(duration) }); // "754s"
+  const legs = route.legs.map(read);
+  const path = route.polyline.geoJsonLinestring.coordinates.map(([lng, lat]) => ({ lat, lng })); // קו אורך ואז קו רוחב
+  const total = read(route);
+  const numbers = [total, ...legs].flatMap(({ meters, seconds }) => [meters, seconds]);
+  if (legs.length !== stops.length - 1 || path.length < 2 || !numbers.every(Number.isFinite)) throw new Error("מסלול: תשובה לא מלאה");
+  return { stops, legs, ...total, path, estimated: false };
+}
+
+// בלי תשובה מ-Google: הסדר והמרחק האווירי בלבד
+function estimateRoute(stops) {
+  const legs = airLegs(stops).map((meters) => ({ meters }));
+  return { stops, legs, meters: sum(legs.map((leg) => leg.meters)), path: stops.map(({ lat, lng }) => ({ lat, lng })), estimated: true };
+}
+
+const formatMeters = (meters) => (meters < 995 ? `${Math.round(meters / 10) * 10} מ'` : `${(meters / 1000).toFixed(1)} ק"מ`);
+
+function formatWalk(seconds) {
+  const all = Math.max(1, Math.round(seconds / 60));
+  const hours = Math.floor(all / 60);
+  const minutes = all % 60;
+  const hoursText = hours === 1 ? "שעה" : hours === 2 ? "שעתיים" : `${hours} שעות`;
+  const minutesText = minutes === 1 ? "דקה" : `${minutes} דקות`;
+  if (!hours) return minutesText;
+  return minutes ? `${hoursText} ו${minutes === 1 ? "" : "-"}${minutesText}` : hoursText;
+}
+
+const formatLeg = ({ meters, seconds }) =>
+  seconds === undefined ? `${formatMeters(meters)} בקו אווירי` : `${formatMeters(meters)}, ${formatWalk(seconds)} הליכה`;
+
+function toggleRouteStop(place) {
+  if (routeStops.includes(place)) routeStops = routeStops.filter((stop) => stop !== place);
+  else if (routeStops.length < MAX_ROUTE_STOPS) routeStops = [...routeStops, place];
+  routeChanged();
+}
+
+// כל שינוי בעצירות מבטל את החישוב הקודם. חישוב חדש קורה רק בלחיצה.
+function routeChanged() {
+  routeTurn++;
+  routeLoading = false;
+  routeResult = null;
+  if (overlay === "route") closeOverlay(trip ? "trip" : null);
+  showRoute();
+}
+
+function showRoute() {
+  const count = routeStops.length;
+  const full = count >= MAX_ROUTE_STOPS;
+  for (const place of PLACES) {
+    const button = addButtons.get(place.id);
+    const added = routeStops.includes(place);
+    button.textContent = added ? "הסרה מהמסלול" : full ? "המסלול מלא" : "הוספה למסלול";
+    button.disabled = full && !added;
+    button.setAttribute("aria-pressed", String(added));
+    button.setAttribute("aria-label", `${button.textContent}: ${place.name}`);
+  }
+
+  $("routeBox").hidden = !count;
+  const stops = routeResult ? routeResult.stops : routeStops;
+  $("routeStops").replaceChildren(...stops.flatMap((place, i) => {
+    const row = document.createElement("li");
+    row.className = "route-stop";
+    const number = document.createElement("span");
+    number.className = "number";
+    number.textContent = routeResult ? i + 1 : i ? "•" : 1; // לפני החישוב רק ההתחלה קבועה
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "name";
+    name.textContent = i ? place.name : `${place.name} (התחלה)`;
+    name.addEventListener("click", () => selectPlace(place));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "הסרה";
+    remove.setAttribute("aria-label", `הסרת ${place.name} מהמסלול`);
+    remove.addEventListener("click", () => toggleRouteStop(place));
+    row.append(number, name, remove);
+    if (!routeResult || i === stops.length - 1) return [row];
+
+    const leg = document.createElement("li");
+    leg.className = "route-leg";
+    leg.textContent = formatLeg(routeResult.legs[i]);
+    return [row, leg];
+  }));
+
+  $("routeTotal").hidden = $("routeWarning").hidden = !routeResult;
+  $("routeTotal").textContent = routeResult ? `סך הכול: ${formatLeg(routeResult)}` : "";
+
+  let status = "";
+  let type = "";
+  if (routeLoading) [status, type] = ["מחשבים מסלול...", "loading"];
+  else if (routeResult?.estimated) {
+    [status, type] = [(keys.maps ? "לא הצלחנו לקבל מסלול ברחובות. " : "חסר מפתח למפה, אז אין מסלול ברחובות. ") +
+      "זו הערכה בלבד: הסדר והמרחקים לפי קו אווירי, והדרך עצמה ארוכה יותר.", "error"];
+  } else if (!routeResult) {
+    status = count < 2 ? "בוחרים עוד עצירה אחת לפחות." : `${count} עצירות מתוך ${MAX_ROUTE_STOPS}. לוחצים על "חישוב מסלול".`;
+  }
+  $("routeStatus").textContent = status;
+  $("routeStatus").className = "trip-status " + type;
+  // אחרי חישוב מוצלח אין טעם לבזבז עוד בקשה על אותו מסלול
+  $("routeCalc").disabled = count < 2 || routeLoading || Boolean(routeResult && !routeResult.estimated);
+}
+
+$("routeCalc").addEventListener("click", async () => {
+  const turn = ++routeTurn;
+  const stops = shortestOrder(routeStops);
+  routeLoading = true;
+  showRoute();
+  let result;
+  try {
+    result = keys.maps ? await fetchRoute(stops) : estimateRoute(stops);
+  } catch (error) {
+    console.warn(error.message);
+    result = estimateRoute(stops);
+  }
+  if (turn !== routeTurn) return; // העצירות השתנו בינתיים
+  routeLoading = false;
+  routeResult = result;
+  overlay = "route";
+  if (infoWindow) infoWindow.close();
+  highlight(null);
+  drawOverlay();
+  showRoute();
+  $("routeBox").scrollIntoView({ block: "nearest" });
+});
+
+$("routeClear").addEventListener("click", () => {
+  routeStops = [];
+  routeChanged();
 });
 
 /* ========== זיהוי מתמונה ========== */
@@ -1461,7 +1680,7 @@ $("photoClear").addEventListener("click", () => {
   resetPhoto();
   $("photoBox").hidden = true;
   $("photoAgain").textContent = "בחירת תמונה";
-  if (wasOnMap && trip) drawTrip(); // חוזרים לתוכנית הטיול
+  if (wasOnMap && overlay) drawOverlay(); // חוזרים לתוכנית הטיול או למסלול
   else if (wasOnMap) {
     map.setCenter(TEL_AVIV);
     map.setZoom(13);
@@ -1471,6 +1690,7 @@ $("photoClear").addEventListener("click", () => {
 
 /* ========== מתחילים ========== */
 buildList();
+showRoute();
 if (!keys.gemini) {
   $("askForm").hidden = $("rainBox").hidden = true;
   $("chatNotice").textContent = "חסר מפתח לצ'אט. לוחצים על \"החלפת מפתחות\" ומדביקים אותו.";

@@ -108,11 +108,12 @@ h1 {
   border: 0;
   border-radius: 6px;
 }
-.trip-toggle { margin-bottom: 14px; background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.trip-toggle { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
 .trip-toggle[aria-expanded="true"] { background: var(--navy); color: #fff; }
 .trip-submit:disabled { opacity: .6; cursor: wait; }
 
-.trip-form, .trip-plan { margin-bottom: 18px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.trip-form, .trip-plan, .photo-box { margin-bottom: 18px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .trip-form fieldset { margin: 0 0 12px; padding: 0; border: 0; }
 .trip-form legend, .trip-form > label { display: block; padding: 0; margin-bottom: 6px; font-weight: 700; color: var(--navy); }
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -168,6 +169,17 @@ h1 {
   border-radius: 50%;
 }
 .trip-stops .time { color: var(--muted); font-size: 14px; }
+/* ---------- זיהוי מתמונה ---------- */
+.photo-hint { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.photo-preview { display: block; max-width: 100%; max-height: 160px; border-radius: 6px; }
+.photo-result:empty { display: none; }
+.photo-result { margin-top: 10px; overflow-wrap: anywhere; }
+.photo-result h2 { margin: 0; font-size: 18px; color: var(--navy); }
+.photo-result p { margin: 4px 0 0; }
+.photo-result a, .info a { color: var(--culture); font-weight: 700; }
+.photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.photo-actions button { padding: 8px 12px; background: #fff; color: var(--navy); border: 1px solid var(--navy); border-radius: 6px; }
+
 .trip-clear { width: 100%; padding: 8px 12px; background: #fff; color: var(--navy); border: 1px solid var(--navy); border-radius: 6px; }
 
 .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
@@ -302,6 +314,9 @@ h1 {
   text-align: center;
   border-radius: 10px;
 }
+/* מקום שזוהה מתמונה ולא נמצא ברשימה */
+.photo-place { --sign: var(--navy); text-align: center; }
+.photo-place small { display: block; font-size: 11px; font-weight: 400; }
 .marker.faded:not(.selected) { opacity: .4; }
 
 .info { max-width: 240px; direction: rtl; text-align: right; color: var(--text); font: 14px/1.5 "Segoe UI", Arial, sans-serif; }

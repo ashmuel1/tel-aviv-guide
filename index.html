@@ -30,8 +30,25 @@
     </form>
     <p id="chatNotice" class="notice" hidden></p>
 
+    <div class="tools">
+      <button id="tripToggle" type="button" class="trip-toggle" aria-expanded="false" aria-controls="tripForm">תכנון טיול</button>
+      <button id="photoButton" type="button" class="trip-toggle">זיהוי מתמונה</button>
+    </div>
+
+    <!-- זיהוי מתמונה -->
+    <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="בחירת תמונה" hidden>
+    <section id="photoBox" class="photo-box" aria-label="זיהוי מתמונה" hidden>
+      <p class="photo-hint">בוחרים תמונה של מקום בישראל, לא של אנשים. התמונה נשלחת ל-Gemini, והעמוד לא שומר אותה.</p>
+      <img id="photoPreview" class="photo-preview" alt="התמונה שבחרתם" hidden>
+      <p id="photoStatus" class="trip-status" role="status"></p>
+      <div id="photoResult" class="photo-result" aria-live="polite"></div>
+      <div class="photo-actions">
+        <button id="photoAgain" type="button">בחירת תמונה</button>
+        <button id="photoClear" type="button">ניקוי</button>
+      </div>
+    </section>
+
     <!-- תכנון טיול -->
-    <button id="tripToggle" type="button" class="trip-toggle" aria-expanded="false" aria-controls="tripForm">תכנון טיול</button>
     <form id="tripForm" class="trip-form" hidden>
       <fieldset>
         <legend>כמה ימים?</legend>

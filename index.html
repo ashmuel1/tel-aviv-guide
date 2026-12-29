@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מדריך טיולים חכם לתל אביב</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- העמודה הבהירה בצד ימין -->
+  <main class="panel">
+    <h1>מדריך טיולים חכם לתל אביב</h1>
+    <p class="intro">בחרו מקום או שאלו את המדריך, והמפה תגיע אליו.</p>
+
+    <!-- התשובה האחרונה של המדריך -->
+    <section id="answerBox" class="answer" aria-live="polite" hidden>
+      <h2 id="answerQuestion"></h2>
+      <p id="answerText"></p>
+    </section>
+
+    <form id="askForm" class="ask">
+      <label for="question">שאלו את המדריך</label>
+      <div class="ask-row">
+        <input id="question" type="text" placeholder="איפה כדאי לאכול עם ילדים?" autocomplete="off" maxlength="500">
+        <button id="askButton" type="submit">שאלו</button>
+      </div>
+    </form>
+    <p id="chatNotice" class="notice" hidden></p>
+
+    <div id="filters" class="filters" role="group" aria-label="סינון מקומות">
+      <button type="button" data-filter="all" aria-pressed="true">הכול</button>
+      <button type="button" data-filter="food" aria-pressed="false">אוכל</button>
+      <button type="button" data-filter="beach" aria-pressed="false">חופים</button>
+      <button type="button" data-filter="culture" aria-pressed="false">תרבות</button>
+    </div>
+
+    <ul id="placeList" class="places"></ul>
+
+    <button id="changeKeys" type="button" class="link-button">החלפת מפתחות</button>
+  </main>
+
+  <!-- המפה הגדולה בצד שמאל -->
+  <section class="map-area" aria-label="מפה של תל אביב">
+    <div id="map"></div>
+    <p id="mapNotice" class="map-notice" hidden></p>
+  </section>
+
+  <!-- מסך הפתיחה -->
+  <dialog id="setup" class="setup" aria-labelledby="setupTitle">
+    <form id="setupForm" class="setup-card" novalidate>
+      <h2 id="setupTitle">ברוכים הבאים</h2>
+      <p class="setup-intro">מדביקים שני מפתחות ומתחילים</p>
+
+      <label for="mapsKey">מפתח למפה</label>
+      <div class="key-row">
+        <input id="mapsKey" type="text" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="mapsKeyError">
+        <a href="https://developers.google.com/maps/demo-key" target="_blank" rel="noopener">להביא מפתח</a>
+      </div>
+      <p id="mapsKeyError" class="error" role="alert"></p>
+
+      <label for="geminiKey">מפתח לצ'אט</label>
+      <div class="key-row">
+        <input id="geminiKey" type="text" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="geminiKeyError">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">להביא מפתח</a>
+      </div>
+      <p id="geminiKeyError" class="error" role="alert"></p>
+
+      <button type="submit" class="start">מתחילים</button>
+      <p id="setupError" class="error" role="alert"></p>
+      <button id="setupCancel" type="button" class="link-button" hidden>חזרה למדריך</button>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

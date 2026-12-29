@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>מדריך טיולים חכם לתל אביב</title>
+  <title>מדריך טיולים חכם לישראל</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,11 +14,12 @@
     <!-- מזג האוויר והשעה, תמיד למעלה -->
     <div class="weather-bar">
       <span id="weatherNow" class="weather-now" role="status"></span>
-      <span id="clock" class="clock" aria-label="השעה בתל אביב"></span>
+      <span id="clock" class="clock" aria-label="השעה בישראל"></span>
     </div>
 
-    <h1>מדריך טיולים חכם לתל אביב</h1>
-    <p class="intro">בחרו מקום או שאלו את המדריך, והמפה תגיע אליו.</p>
+    <h1>מדריך טיולים חכם לישראל</h1>
+    <p class="intro">בחרו עיר ומקום או שאלו את המדריך, והמפה תגיע לשם.</p>
+    <div id="cities" class="cities" role="group" aria-label="בחירת עיר"></div>
 
     <!-- התשובה האחרונה של המדריך -->
     <section id="answerBox" class="answer" aria-live="polite" hidden>
@@ -70,6 +71,7 @@
 
     <!-- תכנון טיול -->
     <form id="tripForm" class="trip-form" hidden>
+      <p class="photo-hint">התוכנית נבנית מהמקומות בתל אביב.</p>
       <fieldset>
         <legend>כמה ימים?</legend>
         <div class="choices">
@@ -140,7 +142,7 @@
   </main>
 
   <!-- המפה הגדולה בצד שמאל -->
-  <section class="map-area" aria-label="מפה של תל אביב">
+  <section class="map-area" aria-label="מפה">
     <div id="map"></div>
     <p id="mapNotice" class="map-notice" hidden></p>
   </section>

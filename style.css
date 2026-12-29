@@ -100,6 +100,17 @@ h1 {
 
 .intro { margin: 0 0 20px; }
 
+.cities { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.cities button {
+  flex: auto;
+  padding: 8px 4px;
+  background: none;
+  color: var(--navy);
+  border: 0;
+  border-bottom: 4px solid transparent;
+}
+.cities button[aria-pressed="true"] { font-weight: 700; border-bottom-color: var(--selected); }
+
 .answer {
   margin-bottom: 20px;
   padding-inline-start: 14px;
@@ -304,7 +315,7 @@ h1 {
 
 .trip-clear { width: 100%; padding: 8px 12px; background: #fff; color: var(--navy); border: 1px solid var(--navy); border-radius: 6px; }
 
-.filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+.filters { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-bottom: 14px; }
 .filters button {
   --color: var(--navy);
   padding: 8px 4px;

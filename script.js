@@ -27,6 +27,28 @@ const PLACES = [
   { id: "clock-tower", name: "מגדל השעון ביפו", en: "Jaffa Clock Tower", short: "מגדל השעון", category: "culture", lat: 32.0556, lng: 34.7566, kids: true,
     description: "מגדל היסטורי מתחילת המאה ה-20, בכניסה ליפו העתיקה." },
 
+  // ערים נוספות. מקום בלי city הוא בתל אביב
+  { id: "mahane-yehuda", city: "jerusalem", name: "שוק מחנה יהודה", en: "Mahane Yehuda Market", short: "מחנה יהודה", category: "food", lat: 31.7856, lng: 35.2122, kids: false,
+    description: "שוק ססגוני עם דוכני אוכל, מאפים ותבלינים, ולצידם מסעדות וברים." },
+  { id: "israel-museum", city: "jerusalem", name: "מוזיאון ישראל", en: "Israel Museum", short: "מוזיאון ישראל", category: "culture", lat: 31.7725, lng: 35.2042, kids: true,
+    description: "אמנות, ארכאולוגיה ומגילות ים המלח, עם אגף לילדים ולנוער." },
+  { id: "tower-of-david", city: "jerusalem", name: "מגדל דוד", en: "Tower of David", short: "מגדל דוד", category: "culture", lat: 31.7761, lng: 35.2278, kids: true,
+    description: "מצודה עתיקה ליד שער יפו, עם מוזיאון על תולדות ירושלים ותצפית על העיר העתיקה." },
+  { id: "bahai-gardens", city: "haifa", name: "הגנים הבהאיים", en: "Baha'i Gardens", short: "הגנים הבהאיים", category: "culture", lat: 32.8144, lng: 34.9872, kids: false,
+    description: "גנים מדורגים על הכרמל, עם נוף למפרץ ומקדש עם כיפת זהב." },
+  { id: "stella-maris", city: "haifa", name: "מנזר סטלה מאריס", en: "Stella Maris Monastery", short: "סטלה מאריס", category: "culture", lat: 32.8267, lng: 34.9703, kids: false,
+    description: "מנזר כרמליתי על הכרמל, עם כנסייה מעוטרת ונוף לים." },
+  { id: "maritime-museum", city: "haifa", name: "המוזיאון הימי הלאומי", en: "National Maritime Museum", short: "המוזיאון הימי", category: "culture", lat: 32.8289, lng: 34.9723, kids: true,
+    description: "דגמי ספינות וממצאים עתיקים שמספרים על תולדות הימאות." },
+  { id: "el-jazzar", city: "acre", name: "מסגד אל-ג'זאר", en: "El-Jazzar Mosque", short: "מסגד אל-ג'זאר", category: "culture", lat: 32.9227, lng: 35.0703, kids: false,
+    description: "מסגד מהמאה ה-18 עם כיפה ירוקה וחצר שקטה, בעיר העתיקה." },
+  { id: "underground-prisoners", city: "acre", name: "מוזיאון אסירי המחתרות", en: "Underground Prisoners Museum", short: "אסירי המחתרות", category: "culture", lat: 32.9236, lng: 35.0692, kids: false,
+    description: "מוזיאון בבית הכלא מתקופת המנדט, על אסירי המחתרות ועל הפריצה לכלא." },
+  { id: "coral-beach", city: "eilat", name: "חוף האלמוגים", en: "Coral Beach", short: "חוף האלמוגים", category: "beach", lat: 29.5080, lng: 34.9220, kids: true,
+    description: "חוף ליד שונית אלמוגים עם דגים צבעוניים, מתאים לשנורקל." },
+  { id: "timna", city: "eilat", name: "פארק תמנע", en: "Timna Park", short: "תמנע", category: "culture", lat: 29.7878, lng: 34.9889, kids: true,
+    description: "פארק מדברי צפונית לאילת, עם עמודי שלמה, מכרות נחושת עתיקים ומסלולי טיול." },
+
   // שופינג: kind הוא street (חנויות רחוב) או mall (קניון), sells הוא מה אפשר למצוא שם (לפי GOODS למטה),
   // ו-color הוא הצבע של המקום בטאב "שופינג", ברשימה ובמפה
   { id: "dizengoff-center", color: "#1d4ea8", name: "דיזנגוף סנטר", en: "Dizengoff Center", short: "דיזנגוף סנטר", category: "shopping", kind: "mall", lat: 32.0752, lng: 34.7746, kids: true,
@@ -107,6 +129,18 @@ const GOODS = {
   home: { label: "עיצוב הבית", words: "בית מטבח מנורה תאורה שטיח כלי-בית מצעים דקורציה" }
 };
 const goodsOf = (place) => (place.sells || []).map((key) => GOODS[key].label);
+
+// הערים, ומה רואים במפה כשעוברים אליהן. names הן צורות כתיבה שמופיעות בזיהוי מתמונה
+const CITIES = {
+  "tel-aviv": { name: "תל אביב", lat: 32.0785, lng: 34.7765, zoom: 13, names: /תל[\s־-]*אביב|יפו|tel[\s-]*aviv|jaffa/i },
+  jerusalem: { name: "ירושלים", lat: 31.779, lng: 35.216, zoom: 14, names: /ירושלים|jerusalem/i },
+  haifa: { name: "חיפה", lat: 32.822, lng: 34.979, zoom: 14, names: /חיפה|haifa/i },
+  acre: { name: "עכו", lat: 32.9232, lng: 35.0698, zoom: 16, names: /עכו|acre|akko/i },
+  eilat: { name: "אילת", lat: 29.648, lng: 34.955, zoom: 10, names: /אילת|אילות|תמנע|ערבה|eilat|timna|arava/i }
+};
+for (const place of PLACES) place.city ||= "tel-aviv";
+const cityName = (place) => CITIES[place.city].name;
+const TEL_AVIV_PLACES = PLACES.filter((place) => place.city === "tel-aviv");
 
 const CATEGORY_NAMES = { food: "אוכל", beach: "חופים", culture: "תרבות", shopping: "שופינג" };
 const TEL_AVIV = { lat: 32.0785, lng: 34.7765 };
@@ -285,17 +319,20 @@ function getConditions() {
   const rainType = weather && /RAIN|SHOWER|THUNDER|HAIL/.test(weather.type) && !/CHANCE|SNOW_SHOWERS/.test(weather.type);
   const dark = typeof weather?.daytime === "boolean" ? !weather.daytime : sunIsDown(new Date());
 
-  const noSea = [];
-  if (imagined) noSea.push("גשם (בכאילו)");
-  else if (rainType) noSea.push("גשם");
-  else if (weather && weather.rainChance >= RAIN_CHANCE) noSea.push(`סיכוי של ${weather.rainChance}% לגשם`);
-  if (weather && weather.wind >= STRONG_WIND) noSea.push(`רוח חזקה של ${weather.wind} קמ"ש`);
-  if (dark) noSea.push("חושך");
-  return { weather, time, imagined, dark, noSea };
+  // מזג האוויר נמדד בתל אביב, אז הוא מוריד רק את החופים שלה. חושך וגשם בכאילו נכונים לכל הערים.
+  const telAviv = [];
+  const everywhere = [];
+  if (imagined) everywhere.push("גשם (בכאילו)");
+  else if (rainType) telAviv.push("גשם");
+  else if (weather && weather.rainChance >= RAIN_CHANCE) telAviv.push(`סיכוי של ${weather.rainChance}% לגשם`);
+  if (weather && weather.wind >= STRONG_WIND) telAviv.push(`רוח חזקה של ${weather.wind} קמ"ש`);
+  if (dark) everywhere.push("חושך");
+  const noSea = everywhere.length ? [...everywhere, ...telAviv] : telAviv;
+  return { weather, time, imagined, dark, noSea, where: everywhere.length ? "" : " בתל אביב" };
 }
 
 function showConditions() {
-  const { weather, time, noSea } = getConditions();
+  const { weather, time, noSea, where } = getConditions();
   const box = $("weatherNow");
   $("clock").textContent = time;
   let text;
@@ -303,7 +340,7 @@ function showConditions() {
   if (weatherRequest) {
     text = "בודק מזג אוויר...";
     state = " loading";
-  } else if (weather) text = `${weather.degrees}°, ${weather.sky}`;
+  } else if (weather) text = `תל אביב: ${weather.degrees}°, ${weather.sky}`;
   else {
     text = keys.maps ? "מזג האוויר לא נטען. המדריך ממשיך בלעדיו." : "אין מזג אוויר, כי חסר מפתח למפה.";
     state = " failed";
@@ -311,28 +348,31 @@ function showConditions() {
   if (box.textContent !== text) box.textContent = text;
   box.className = "weather-now" + state;
 
-  const note = noSea.length ? `לא שולחים עכשיו לים: ${noSea.join(", ")}.` : "";
+  const note = noSea.length ? `לא שולחים עכשיו לים${where}: ${noSea.join(", ")}.` : "";
   if ($("seaNote").textContent !== note) $("seaNote").textContent = note;
 }
 
 // מה ש-Gemini מקבל יחד עם השאלה
-function describeConditions({ weather, time, imagined, dark, noSea }) {
+function describeConditions({ weather, time, imagined, dark, noSea, where }) {
   const lines = [`התנאים בתל אביב ברגע השאלה: השעה ${time}, ${dark ? "חושך" : "אור יום"}.`];
   if (weather && imagined) lines.push(`${weather.degrees} מעלות, רוח ${weather.wind} קמ"ש.`);
   else if (weather) lines.push(`${weather.degrees} מעלות, ${weather.sky}, סיכוי לגשם ${weather.rainChance}%, רוח ${weather.wind} קמ"ש.`);
-  else if (!imagined) lines.push("אין נתוני מזג אוויר. אל תתייחס למזג האוויר בתשובה.");
+  if (weather) lines.push("מזג האוויר הזה נמדד בתל אביב בלבד. אם בחרת בעיר אחרת, אל תציג אותו כמזג האוויר שם.");
+  if (!weather && !imagined) lines.push("אין נתוני מזג אוויר. אל תתייחס למזג האוויר בתשובה.");
   if (imagined) lines.push("המשתמש ביקש לבדוק מה קורה אם יורד גשם. התייחס לזה כאילו יורד גשם עכשיו.");
-  if (noSea.length) lines.push(`החופים הורדו מהרשימה בגלל: ${noSea.join(", ")}. אל תמליץ על הים.`);
+  if (noSea.length) lines.push(`החופים${where} הורדו מהרשימה בגלל: ${noSea.join(", ")}. אל תמליץ על הים${where}.`);
   return lines.join("\n");
 }
 
 /* ========== הרשימה והסינון ========== */
 let currentFilter = "all";
+let currentCity = "tel-aviv";
 let selectedId = null;
 const listButtons = new Map();
 const addButtons = new Map(); // כפתורי "הוספה למסלול"
 
 function isVisible(place) {
+  if (place.city !== currentCity) return false;
   if (currentFilter === "all") return true;
   if (place.category !== currentFilter) return false;
   return currentFilter !== "shopping" || shopMatches.has(place.id);
@@ -379,6 +419,45 @@ function buildList() {
   }
 }
 
+function buildCities() {
+  for (const [id, city] of Object.entries(CITIES)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.city = id;
+    button.textContent = city.name;
+    button.addEventListener("click", () => {
+      showCity(id);
+      if (infoWindow) infoWindow.close();
+      highlight(null);
+      resetMapView();
+    });
+    $("cities").append(button);
+  }
+  showCity(currentCity);
+}
+
+// מחליף את הרשימה למקומות של העיר. את המפה מזיז מי שקורא לפונקציה.
+function showCity(id) {
+  currentCity = id;
+  for (const button of $("cities").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.city === id));
+  }
+  // סוג שאין בעיר לא מוצג
+  for (const button of $("filters").children) {
+    const filter = button.dataset.filter;
+    button.hidden = filter !== "all" && !PLACES.some((place) => place.city === id && place.category === filter);
+  }
+  setFilter("all");
+}
+
+// המפה חוזרת למבט הרגיל על העיר שמוצגת
+function resetMapView() {
+  if (!map) return;
+  const { lat, lng, zoom } = CITIES[currentCity];
+  map.setCenter({ lat, lng });
+  map.setZoom(zoom);
+}
+
 function setFilter(filter) {
   currentFilter = filter;
   for (const button of $("filters").children) {
@@ -409,6 +488,7 @@ $("filters").addEventListener("click", (event) => {
 });
 
 function selectPlace(place) {
+  if (place.city !== currentCity) showCity(place.city);
   if (!isVisible(place)) {
     if (place.category === currentFilter) clearShopSearch();
     else setFilter("all");
@@ -502,6 +582,7 @@ function updateShopSearch() {
 
 // מציג בטאב "שופינג" רק את המקומות שהמדריך מצא
 function showGuideShops(places) {
+  if (currentCity !== places[0].city) showCity(places[0].city);
   $("shopSearch").value = "";
   shopKind = "all";
   updateShopSearch();
@@ -559,8 +640,8 @@ function loadMap() {
 // Google קוראת לפונקציה הזו כשהמפה מוכנה
 window.initMap = function () {
   map = new google.maps.Map($("map"), {
-    center: TEL_AVIV,
-    zoom: 13,
+    center: { lat: CITIES[currentCity].lat, lng: CITIES[currentCity].lng },
+    zoom: CITIES[currentCity].zoom,
     mapId: "DEMO_MAP_ID",
     mapTypeControl: false,
     streetViewControl: false
@@ -635,7 +716,9 @@ function showOnMap(place) {
 let chatHistory = [];
 let lastQuestion = "";
 
-const buildInstructions = (places) => `אתה מדריך טיולים בתל אביב. ענה על השאלה האחרונה של המשתמש, בהתחשב בשיחה עד עכשיו.
+const buildInstructions = (places) => `אתה מדריך טיולים בישראל, בחמש ערים: ${Object.values(CITIES).map((city) => city.name).join(", ")}. ענה על השאלה האחרונה של המשתמש, בהתחשב בשיחה עד עכשיו.
+בחר קודם את העיר המתאימה ביותר מכל הערים, ואז מקום בה. אם המשתמש ציין עיר או אזור, בחר רק שם: חיפה ועכו בצפון, תל אביב וירושלים במרכז, אילת בדרום. בשאלת המשך הישאר באותה עיר, אלא אם עיר אחרת מתאימה יותר לבקשה החדשה.
+ציין ב-answer את שם העיר, והסבר למה דווקא העיר והמקום האלה.
 בחר בדיוק מקום אחד מהרשימה, המתאים ביותר לשאלה. אל תמליץ על מקומות שלא ברשימה.
 אם השאלה לא קשורה לטיול, אמור זאת בקצרה והצע מקום אחד מהרשימה.
 אל תמציא שעות פתיחה או מחירים. על מזג האוויר והשעה הסתמך רק על התנאים שמצורפים לשאלה האחרונה, ולא על תנאים משאלות קודמות.
@@ -647,7 +730,7 @@ const buildInstructions = (places) => `אתה מדריך טיולים בתל א�
 החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"placeId": "ה-id של המקום מהרשימה", "answer": "תשובה בעברית, עד שלושה משפטים קצרים", "moreIds": ["id של עוד מקומות מהרשימה שמתאימים לשאלה, או רשימה ריקה"]}
 רשימת המקומות:
 ${JSON.stringify(places.map((place) => ({
-  id: place.id, name: place.name, category: CATEGORY_NAMES[place.category],
+  id: place.id, city: cityName(place), name: place.name, category: CATEGORY_NAMES[place.category],
   description: place.description, suitableForKids: place.kids,
   kind: place.kind && (place.kind === "mall" ? "קניון" : "חנויות רחוב"),
   sells: place.sells && goodsOf(place),
@@ -741,7 +824,9 @@ async function askGuide(question) {
   await updateWeather();
   const conditions = getConditions();
   // בגשם, ברוח חזקה או בחושך החופים לא נשלחים בכלל
-  const places = conditions.noSea.length ? PLACES.filter((place) => place.category !== "beach") : PLACES;
+  const places = conditions.noSea.length
+    ? PLACES.filter((place) => place.category !== "beach" || (conditions.where && place.city !== "tel-aviv"))
+    : PLACES;
   const userMessage = { role: "user", parts: [{ text: question }, { text: describeConditions(conditions) }] };
   const contents = [...chatHistory, userMessage];
 
@@ -766,6 +851,7 @@ function showAnswer(question, text, places = []) {
     button.style.setProperty("--own", place.color || `var(--${place.category})`);
     button.append(name);
     if (place.address) button.append(", " + place.address);
+    else if (place.city !== "tel-aviv") button.append(", " + cityName(place));
     button.addEventListener("click", () => selectPlace(place));
     const item = document.createElement("li");
     item.append(button);
@@ -1055,7 +1141,7 @@ const TRIP_INSTRUCTIONS = `אתה מתכנן טיולים בתל אביב. בנ�
 - reason הוא משפט קצר אחד בעברית, שמסביר למה העצירה נבחרה עבור המטיילים האלה.
 החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"days": [{"stops": [{"start": "09:00", "end": "10:30", "placeId": "id מהרשימה", "reason": "משפט אחד"}]}]}
 רשימת המקומות:
-${JSON.stringify(PLACES.map((place) => ({
+${JSON.stringify(TEL_AVIV_PLACES.map((place) => ({
   id: place.id, name: place.name, category: CATEGORY_NAMES[place.category], description: place.description,
   suitableForKids: place.kids, sells: place.sells && goodsOf(place), lat: place.lat, lng: place.lng
 })))}`;
@@ -1089,7 +1175,7 @@ function checkTrip(data, dayCount) {
     let lastEnd = "00:00";
     const stops = [];
     for (const stop of day.stops) {
-      const place = PLACES.find((item) => item.id === stop?.placeId);
+      const place = TEL_AVIV_PLACES.find((item) => item.id === stop?.placeId);
       const start = String(stop?.start).padStart(5, "0");
       const end = String(stop?.end).padStart(5, "0");
       const timesOk = [start, end].every((time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) && lastEnd <= start && start < end;
@@ -1151,7 +1237,7 @@ $("tripForm").addEventListener("submit", async (event) => {
     tripDay = 0;
     setTripStatus("");
     openTripForm(false);
-    setFilter("all");
+    showCity("tel-aviv");
     showTripDay(0);
     $("tripPlan").scrollIntoView({ block: "start" });
   } catch (error) {
@@ -1202,6 +1288,7 @@ function showTripDay(index) {
   }));
   $("tripPlan").hidden = false;
 
+  if (currentCity !== "tel-aviv") showCity("tel-aviv");
   if (infoWindow) infoWindow.close();
   overlay = "trip";
   highlight(null);
@@ -1221,7 +1308,7 @@ function drawOverlay() {
       badge.textContent = number;
       marker.content.prepend(badge);
     }
-    marker.content.classList.toggle("faded", overlay === "trip" && !number);
+    marker.content.classList.toggle("faded", overlay === "trip" && !number && place.city === "tel-aviv");
   }
   refreshPlaces();
 
@@ -1261,8 +1348,7 @@ function closeOverlay(next) {
   highlight(null);
   drawOverlay();
   if (map && !overlay) {
-    map.setCenter(TEL_AVIV);
-    map.setZoom(13);
+    resetMapView();
   }
 }
 
@@ -1355,9 +1441,12 @@ function formatWalk(seconds) {
 const formatLeg = ({ meters, seconds }) =>
   seconds === undefined ? `${formatMeters(meters)} בקו אווירי` : `${formatMeters(meters)}, ${formatWalk(seconds)} הליכה`;
 
+// מסלול הליכה הוא בתוך עיר אחת
+const inRouteCity = (place) => !routeStops.length || routeStops[0].city === place.city;
+
 function toggleRouteStop(place) {
   if (routeStops.includes(place)) routeStops = routeStops.filter((stop) => stop !== place);
-  else if (routeStops.length < MAX_ROUTE_STOPS) routeStops = [...routeStops, place];
+  else if (routeStops.length < MAX_ROUTE_STOPS && inRouteCity(place)) routeStops = [...routeStops, place];
   routeChanged();
 }
 
@@ -1376,8 +1465,10 @@ function showRoute() {
   for (const place of PLACES) {
     const button = addButtons.get(place.id);
     const added = routeStops.includes(place);
-    button.textContent = added ? "הסרה מהמסלול" : full ? "המסלול מלא" : "הוספה למסלול";
-    button.disabled = full && !added;
+    button.textContent = added ? "הסרה מהמסלול"
+      : !inRouteCity(place) ? `המסלול ב${cityName(routeStops[0])}`
+      : full ? "המסלול מלא" : "הוספה למסלול";
+    button.disabled = !added && (full || !inRouteCity(place));
     button.setAttribute("aria-pressed", String(added));
     button.setAttribute("aria-label", `${button.textContent}: ${place.name}`);
   }
@@ -1444,6 +1535,7 @@ $("routeCalc").addEventListener("click", async () => {
   routeLoading = false;
   routeResult = result;
   overlay = "route";
+  if (currentCity !== stops[0].city) showCity(stops[0].city);
   if (infoWindow) infoWindow.close();
   highlight(null);
   drawOverlay();
@@ -1474,8 +1566,8 @@ const PHOTO_INSTRUCTIONS = `אתה מזהה מקומות בישראל מתוך �
 - confidence הוא "גבוהה", "בינונית" או "נמוכה", לפי מידת הביטחון האמיתית שלך.
 - אם המקום נמצא ברשימה למטה, כתוב את nameHe ואת nameEn בדיוק כמו שם.
 החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"found": true, "nameHe": "שם בעברית", "nameEn": "English name", "city": "עיר בעברית", "description": "שני משפטים", "confidence": "גבוהה", "lat": 32.0, "lng": 34.7}
-הרשימה, כל המקומות בתל אביב-יפו:
-${JSON.stringify(PLACES.map((place) => ({ nameHe: place.name, nameEn: place.en })))}`;
+הרשימה:
+${JSON.stringify(PLACES.map((place) => ({ nameHe: place.name, nameEn: place.en, city: cityName(place) })))}`;
 
 const PHOTO_MESSAGES = {
   file: "אי אפשר לפתוח את הקובץ הזה. בוחרים תמונה מסוג JPG, PNG או WEBP. אפשר גם לצלם את המסך ולבחור את הצילום.",
@@ -1548,8 +1640,8 @@ function parsePhoto(text) {
   }
 
   // שם כמו "רחוב הרצל" קיים בהרבה ערים, אז משווים לרשימה רק אם העיר מתאימה
-  const inTelAviv = !found.city || /תל[\s־-]*אביב|יפו|tel[\s-]*aviv|jaffa/i.test(found.city);
-  found.listed = inTelAviv && PLACES.find((place) => sameName(place.name, found.name) || sameName(place.en, found.en)) || null;
+  found.listed = PLACES.find((place) => (sameName(place.name, found.name) || sameName(place.en, found.en)) &&
+    (!found.city || CITIES[place.city].names.test(found.city))) || null;
   if (found.listed) return found;
 
   const { lat, lng } = data;
@@ -1682,14 +1774,14 @@ $("photoClear").addEventListener("click", () => {
   $("photoAgain").textContent = "בחירת תמונה";
   if (wasOnMap && overlay) drawOverlay(); // חוזרים לתוכנית הטיול או למסלול
   else if (wasOnMap) {
-    map.setCenter(TEL_AVIV);
-    map.setZoom(13);
+    resetMapView();
   }
   $("photoButton").focus();
 });
 
 /* ========== מתחילים ========== */
 buildList();
+buildCities();
 showRoute();
 if (!keys.gemini) {
   $("askForm").hidden = $("rainBox").hidden = true;

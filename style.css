@@ -98,6 +98,78 @@ h1 {
   border-radius: 6px;
 }
 
+/* ---------- תכנון טיול ---------- */
+.trip-toggle, .trip-submit {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  border: 0;
+  border-radius: 6px;
+}
+.trip-toggle { margin-bottom: 14px; background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+.trip-toggle[aria-expanded="true"] { background: var(--navy); color: #fff; }
+.trip-submit:disabled { opacity: .6; cursor: wait; }
+
+.trip-form, .trip-plan { margin-bottom: 18px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.trip-form fieldset { margin: 0 0 12px; padding: 0; border: 0; }
+.trip-form legend, .trip-form > label { display: block; padding: 0; margin-bottom: 6px; font-weight: 700; color: var(--navy); }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.choices label { position: relative; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: block; padding: 8px 4px; text-align: center; border: 1px solid var(--navy); border-radius: 6px; }
+.choices input:checked + span { background: var(--navy); color: #fff; font-weight: 700; }
+.choices input:focus-visible + span { outline: 3px solid var(--selected); outline-offset: 2px; }
+.trip-input { width: 100%; margin-bottom: 12px; padding: 10px 12px; border: 1px solid #8791a8; border-radius: 6px; }
+
+.trip-status { margin: 10px 0 0; }
+.trip-status:empty { display: none; }
+.trip-status.error { min-height: 0; }
+.trip-status.loading { display: flex; align-items: center; gap: 10px; }
+.trip-status.loading::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--line);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .trip-status.loading::before { animation-duration: 4s; } }
+
+.trip-plan h2 { margin: 0 0 10px; font-size: 18px; color: var(--navy); }
+.trip-days { display: flex; gap: 6px; margin-bottom: 10px; }
+.trip-days button { flex: 1; padding: 8px 4px; background: #fff; color: var(--navy); font-weight: 700; border: 1px solid var(--navy); border-radius: 6px; }
+.trip-days button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.trip-stops { list-style: none; margin: 0 0 12px; padding: 0; }
+.trip-stops button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 0 10px;
+  width: 100%;
+  padding: 10px 0;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.trip-stops span, .trip-stops strong { display: block; overflow-wrap: anywhere; }
+.trip-stops .number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--sign);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 50%;
+}
+.trip-stops .time { color: var(--muted); font-size: 14px; }
+.trip-clear { width: 100%; padding: 8px 12px; background: #fff; color: var(--navy); border: 1px solid var(--navy); border-radius: 6px; }
+
 .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
 .filters button {
   --color: var(--navy);
@@ -218,6 +290,19 @@ h1 {
   border-top-color: var(--sign);
   border-bottom: 0;
 }
+
+/* עצירות בתוכנית הטיול: מספר על השלט, ושאר השלטים חלשים יותר */
+.marker .number {
+  display: inline-block;
+  min-width: 20px;
+  margin-inline-end: 6px;
+  padding: 0 4px;
+  background: #fff;
+  color: var(--navy);
+  text-align: center;
+  border-radius: 10px;
+}
+.marker.faded:not(.selected) { opacity: .4; }
 
 .info { max-width: 240px; direction: rtl; text-align: right; color: var(--text); font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
 .info p { margin: 0 0 6px; }

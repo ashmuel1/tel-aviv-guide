@@ -255,8 +255,9 @@ function refreshPlaces() {
     const visible = isVisible(place);
     listButtons.get(place.id).parentElement.hidden = !visible;
     const marker = markers.get(place.id);
-    if (marker) marker.map = visible ? map : null;
-    if (!visible && place.id === selectedId && infoWindow) infoWindow.close();
+    const onMap = visible || stopNumber(place.id) > 0; // עצירות בתוכנית נשארות על המפה גם בסינון
+    if (marker) marker.map = onMap ? map : null;
+    if (!onMap && place.id === selectedId && infoWindow) infoWindow.close();
   }
 }
 
@@ -268,12 +269,18 @@ $("filters").addEventListener("click", (event) => {
 });
 
 function selectPlace(place) {
-  selectedId = place.id;
   if (!isVisible(place)) {
     if (place.category === currentFilter) clearShopSearch();
     else setFilter("all");
   }
 
+  highlight(place.id);
+  showOnMap(place);
+}
+
+// צובע בצהוב את המקום שנבחר. null מבטל את הבחירה.
+function highlight(placeId) {
+  selectedId = placeId;
   for (const { id } of PLACES) {
     const selected = id === selectedId;
     listButtons.get(id).classList.toggle("selected", selected);
@@ -281,10 +288,9 @@ function selectPlace(place) {
     const marker = markers.get(id);
     if (marker) {
       marker.content.classList.toggle("selected", selected);
-      marker.zIndex = selected ? 1000 : null;
+      marker.zIndex = selected ? 1000 : stopNumber(id) ? 500 : null;
     }
   }
-  showOnMap(place);
 }
 
 /* ========== טאב השופינג ========== */
@@ -443,6 +449,7 @@ window.initMap = function () {
   // אם כבר נבחר מקום לפני שהמפה נטענה
   const selected = PLACES.find((place) => place.id === selectedId);
   if (selected) selectPlace(selected);
+  if (trip) showTripDay(tripDay);
 };
 
 // Google קוראת לפונקציה הזו כשהמפתח של המפה נדחה
@@ -518,7 +525,7 @@ const CHAT_MESSAGES = {
   other: "משהו השתבש אצל המדריך. מחכים רגע ושואלים שוב."
 };
 
-async function callModel(model, contents) {
+async function callModel(model, contents, instructions) {
   // מפתח תקין מכיל רק תווים באנגלית. אחרת הדפדפן לא יצליח לשלוח אותו.
   if (!/^[\x21-\x7E]+$/.test(keys.gemini)) throw new ChatError("key");
 
@@ -528,7 +535,7 @@ async function callModel(model, contents) {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": keys.gemini },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
+        systemInstruction: { parts: [{ text: instructions }] },
         contents,
         generationConfig: { responseMimeType: "application/json" }
       })
@@ -575,19 +582,21 @@ function parseAnswer(text) {
   throw new ChatError("badAnswer");
 }
 
+// שואל את Gemini. אם הוא עמוס, מנסים פעם אחת נוספת עם מודל הגיבוי.
+async function askModel(contents, instructions) {
+  try {
+    return await callModel(GEMINI_MODEL, contents, instructions);
+  } catch (error) {
+    if (error.type !== "busy") throw error;
+    return callModel(GEMINI_BACKUP_MODEL, contents, instructions);
+  }
+}
+
 async function askGuide(question) {
   const userMessage = { role: "user", parts: [{ text: question }] };
   const contents = [...chatHistory, userMessage];
 
-  let text;
-  try {
-    text = await callModel(GEMINI_MODEL, contents);
-  } catch (error) {
-    if (error.type !== "busy") throw error;
-    text = await callModel(GEMINI_BACKUP_MODEL, contents);
-  }
-
-  const result = parseAnswer(text);
+  const result = parseAnswer(await askModel(contents, INSTRUCTIONS));
   if (result.place.category === "shopping" && !result.more.length) {
     // המדריך החזיר מקום אחד בלבד: משלימים מהחיפוש שלנו, אם הוא מצא התאמה מלאה
     const { found, exact } = matchShops(question, "all");
@@ -645,6 +654,211 @@ $("askForm").addEventListener("submit", async (event) => {
   } finally {
     button.disabled = $("shopAsk").disabled = false;
   }
+});
+
+/* ========== תכנון טיול ========== */
+let trip = null; // הימים, ובכל יום רשימת עצירות: { place, start, end, reason }
+let tripDay = 0;
+let tripLine = null;
+
+const TRIP_INSTRUCTIONS = `אתה מתכנן טיולים בתל אביב. בנה לוח זמנים לפי שעות, רק מהמקומות שברשימה.
+כללים:
+- בדיוק מספר הימים שהתבקש, ובכל יום 2 עד 4 עצירות.
+- כל מקום מופיע לכל היותר פעם אחת בכל התוכנית, כולל בין ימים שונים.
+- השעות בין 08:00 ל-23:00, לפי הסדר ובלי חפיפה, עם זמן מעבר בין עצירות. עדיף מקומות קרובים באותו יום, לפי lat ו-lng.
+- התחשב במי שמגיע ובמה שחשוב לו. התקציב משפיע רק על בחירת המקומות, לפי התיאור שלהם.
+- אל תמציא מחירים או שעות פתיחה, ואל תזכיר אותם.
+- reason הוא משפט קצר אחד בעברית, שמסביר למה העצירה נבחרה עבור המטיילים האלה.
+החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"days": [{"stops": [{"start": "09:00", "end": "10:30", "placeId": "id מהרשימה", "reason": "משפט אחד"}]}]}
+רשימת המקומות:
+${JSON.stringify(PLACES.map((place) => ({
+  id: place.id, name: place.name, category: CATEGORY_NAMES[place.category], description: place.description,
+  suitableForKids: place.kids, sells: place.sells && goodsOf(place), lat: place.lat, lng: place.lng
+})))}`;
+
+const TRIP_MESSAGES = {
+  key: "המפתח לצ'אט נדחה. לוחצים על \"החלפת מפתחות\" ומדביקים אותו מחדש.",
+  busy: "המתכנן עמוס כרגע, או שנגמרה המכסה. מחכים רגע ולוחצים שוב.",
+  offline: "אין חיבור לאינטרנט. בודקים את החיבור ולוחצים שוב.",
+  badAnswer: "התוכנית שהתקבלה לא הייתה תקינה. לוחצים שוב על \"לבנות תוכנית\".",
+  other: "משהו השתבש בבניית התוכנית. מחכים רגע ולוחצים שוב."
+};
+
+// המספר של המקום ביום שמוצג עכשיו, או 0 אם הוא לא עצירה
+function stopNumber(id) {
+  return trip ? trip[tripDay].findIndex((stop) => stop.place.id === id) + 1 : 0;
+}
+
+// בודק שהתוכנית תקינה. מחזיר null אם משהו לא בסדר.
+function checkTrip(data, dayCount) {
+  if (!data || !Array.isArray(data.days) || data.days.length !== dayCount) return null;
+  const used = new Set();
+  const days = [];
+  for (const day of data.days) {
+    if (!day || !Array.isArray(day.stops) || day.stops.length < 2 || day.stops.length > 4) return null;
+    let lastEnd = "00:00";
+    const stops = [];
+    for (const stop of day.stops) {
+      const place = PLACES.find((item) => item.id === stop?.placeId);
+      const start = String(stop?.start).padStart(5, "0");
+      const end = String(stop?.end).padStart(5, "0");
+      const timesOk = [start, end].every((time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time)) && lastEnd <= start && start < end;
+      const reason = typeof stop?.reason === "string" ? stop.reason.trim() : "";
+      if (!place || used.has(place.id) || !timesOk || !reason) return null;
+      used.add(place.id);
+      lastEnd = end;
+      stops.push({ place, start, end, reason });
+    }
+    days.push(stops);
+  }
+  return days;
+}
+
+function parseTrip(text, dayCount) {
+  try {
+    // גם אם יש טקסט לפני ה-JSON או אחריו
+    const days = checkTrip(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)), dayCount);
+    if (days) return days;
+  } catch { /* לא JSON תקין */ }
+  console.error("תוכנית לא תקינה:", text);
+  throw new ChatError("badAnswer");
+}
+
+function setTripStatus(message, type = "") {
+  $("tripStatus").textContent = message;
+  $("tripStatus").className = "trip-status " + type;
+}
+
+function openTripForm(open) {
+  $("tripForm").hidden = !open;
+  $("tripToggle").setAttribute("aria-expanded", String(open));
+}
+
+$("tripToggle").addEventListener("click", () => openTripForm($("tripForm").hidden));
+
+$("tripForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("tripSubmit");
+  if (button.disabled) return;
+  if (!keys.gemini) {
+    setTripStatus("חסר מפתח לצ'אט. לוחצים על \"החלפת מפתחות\" ומדביקים אותו.", "error");
+    return;
+  }
+
+  const form = new FormData(event.target);
+  const dayCount = Number(form.get("days"));
+  const request = `מספר ימים: ${dayCount}
+תקציב: ${form.get("budget")}
+מי מגיע: ${$("tripWho").value.trim() || "לא צוין"}
+מה חשוב לנו: ${$("tripWants").value.trim() || "לא צוין"}`;
+
+  button.disabled = true;
+  setTripStatus("בונים לכם תוכנית, זה יכול לקחת קצת זמן...", "loading");
+  try {
+    const text = await askModel([{ role: "user", parts: [{ text: request }] }], TRIP_INSTRUCTIONS);
+    trip = parseTrip(text, dayCount);
+    setTripStatus("");
+    openTripForm(false);
+    setFilter("all");
+    showTripDay(0);
+    $("tripPlan").scrollIntoView({ block: "start" });
+  } catch (error) {
+    if (!(error instanceof ChatError)) console.error(error);
+    setTripStatus(TRIP_MESSAGES[error.type] || TRIP_MESSAGES.other, "error");
+    if (error.type === "key") rejectKey("gemini", "המפתח לצ'אט נדחה. מעתיקים אותו מחדש ומדביקים.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function showTripDay(index) {
+  tripDay = index;
+  const stops = trip[index];
+
+  $("tripDays").replaceChildren(...trip.map((_, day) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `יום ${day + 1}`;
+    button.setAttribute("aria-pressed", String(day === index));
+    button.addEventListener("click", () => {
+      showTripDay(day);
+      $("tripDays").children[day].focus();
+    });
+    return button;
+  }));
+
+  $("tripStops").replaceChildren(...stops.map(({ place, start, end, reason }, i) => {
+    const line = (tag, text, className = "") => {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      element.className = className;
+      return element;
+    };
+    const details = document.createElement("span");
+    details.append(
+      line("span", `${start} עד ${end}`, "time"),
+      line("strong", place.address ? `${place.name}, ${place.address}` : place.name),
+      line("span", reason)
+    );
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(line("span", i + 1, "number " + colorClass(place)), details);
+    button.addEventListener("click", () => selectPlace(place));
+    const item = document.createElement("li");
+    item.append(button);
+    return item;
+  }));
+  $("tripPlan").hidden = false;
+
+  if (infoWindow) infoWindow.close();
+  highlight(null);
+  drawTrip();
+}
+
+// מספרים על השלטים, שאר השלטים חלשים יותר, וקו בין העצירות
+function drawTrip() {
+  for (const place of PLACES) {
+    const marker = markers.get(place.id);
+    if (!marker) continue;
+    const number = stopNumber(place.id);
+    marker.content.textContent = place.short;
+    if (number) {
+      const badge = document.createElement("span");
+      badge.className = "number";
+      badge.textContent = number;
+      marker.content.prepend(badge);
+    }
+    marker.content.classList.toggle("faded", Boolean(trip) && !number);
+  }
+  refreshPlaces();
+
+  if (tripLine) tripLine.setMap(null);
+  tripLine = null;
+  if (!map || !trip) return;
+
+  const path = trip[tripDay].map(({ place }) => ({ lat: place.lat, lng: place.lng }));
+  tripLine = new google.maps.Polyline({ map, path, strokeColor: "#14244b", strokeOpacity: 0.85, strokeWeight: 4 });
+  const lats = path.map((point) => point.lat);
+  const lngs = path.map((point) => point.lng);
+  const margin = 0.002; // שלא נתקרב יותר מדי כשהעצירות צמודות
+  map.fitBounds({
+    north: Math.max(...lats) + margin, south: Math.min(...lats) - margin,
+    east: Math.max(...lngs) + margin, west: Math.min(...lngs) - margin
+  }, 40);
+}
+
+$("tripClear").addEventListener("click", () => {
+  trip = null;
+  tripDay = 0;
+  $("tripPlan").hidden = true;
+  if (infoWindow) infoWindow.close();
+  highlight(null);
+  drawTrip();
+  if (map) {
+    map.setCenter(TEL_AVIV);
+    map.setZoom(13);
+  }
+  $("tripToggle").focus();
 });
 
 /* ========== מתחילים ========== */

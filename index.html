@@ -30,6 +30,39 @@
     </form>
     <p id="chatNotice" class="notice" hidden></p>
 
+    <!-- תכנון טיול -->
+    <button id="tripToggle" type="button" class="trip-toggle" aria-expanded="false" aria-controls="tripForm">תכנון טיול</button>
+    <form id="tripForm" class="trip-form" hidden>
+      <fieldset>
+        <legend>כמה ימים?</legend>
+        <div class="choices">
+          <label><input type="radio" name="days" value="1" checked><span>יום אחד</span></label>
+          <label><input type="radio" name="days" value="2"><span>יומיים</span></label>
+          <label><input type="radio" name="days" value="3"><span>3 ימים</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>תקציב</legend>
+        <div class="choices">
+          <label><input type="radio" name="budget" value="נמוך"><span>נמוך</span></label>
+          <label><input type="radio" name="budget" value="בינוני" checked><span>בינוני</span></label>
+          <label><input type="radio" name="budget" value="גבוה"><span>גבוה</span></label>
+        </div>
+      </fieldset>
+      <label for="tripWho">מי מגיע? (לא חובה)</label>
+      <input id="tripWho" class="trip-input" type="text" placeholder="למשל: זוג עם שני ילדים" autocomplete="off" maxlength="200">
+      <label for="tripWants">מה חשוב לנו? (לא חובה)</label>
+      <input id="tripWants" class="trip-input" type="text" placeholder="למשל: אוכל טוב ובלי הרבה הליכה" autocomplete="off" maxlength="300">
+      <button id="tripSubmit" type="submit" class="trip-submit">לבנות תוכנית</button>
+      <p id="tripStatus" class="trip-status" role="status"></p>
+    </form>
+    <section id="tripPlan" class="trip-plan" aria-label="תוכנית הטיול" hidden>
+      <h2>התוכנית שלכם</h2>
+      <div id="tripDays" class="trip-days" role="group" aria-label="ימי הטיול"></div>
+      <ol id="tripStops" class="trip-stops"></ol>
+      <button id="tripClear" type="button" class="trip-clear">ניקוי התוכנית</button>
+    </section>
+
     <div id="filters" class="filters" role="group" aria-label="סינון מקומות">
       <button type="button" data-filter="all" aria-pressed="true">הכול</button>
       <button type="button" data-filter="food" aria-pressed="false">אוכל</button>

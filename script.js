@@ -131,6 +131,7 @@ function readKey(name) {
 
 function saveKeys(newKeys) {
   try {
+    if (newKeys.maps !== keys.maps) localStorage.removeItem(WEATHER_STORAGE); // מפתח חדש, בודקים מזג אוויר מחדש
     for (const name of Object.keys(STORAGE)) {
       if (newKeys[name]) localStorage.setItem(STORAGE[name], newKeys[name]);
       else localStorage.removeItem(STORAGE[name]);
@@ -141,6 +142,7 @@ function saveKeys(newKeys) {
   }
 }
 
+const WEATHER_STORAGE = "tlv-guide-weather";
 const keys = { maps: readKey("maps"), gemini: readKey("gemini") };
 
 /* ========== מסך הפתיחה ========== */
@@ -192,6 +194,137 @@ $("setupCancel").addEventListener("click", () => setup.close());
 setup.addEventListener("cancel", (event) => {
   if (!keys.maps && !keys.gemini) event.preventDefault();
 });
+
+/* ========== מזג האוויר והשעה ========== */
+const WEATHER_URL = "https://weather.googleapis.com/v1/currentConditions:lookup";
+const WEATHER_FRESH = 30 * 60 * 1000; // בקשה חדשה רק אחרי חצי שעה
+const WEATHER_RETRY = 10 * 60 * 1000; // אחרי תקלה מנסים שוב רק אחרי 10 דקות
+const STRONG_WIND = 30; // קמ"ש
+const RAIN_CHANCE = 50; // אחוזים
+
+let weatherSaved = null; // { at, weather }. אם weather ריק, הבקשה נכשלה
+let weatherRequest = null;
+
+const clockFormat = new Intl.DateTimeFormat("he-IL", {
+  timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+const timeNow = () => clockFormat.format(new Date());
+
+// התשובה נשמרת בדפדפן, כדי שרענון של העמוד לא יבזבז בקשות
+function readSavedWeather() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WEATHER_STORAGE));
+    if (saved && Number.isFinite(saved.at)) weatherSaved = saved;
+  } catch { /* אין מה לקרוא */ }
+}
+
+function savedIsFresh() {
+  if (!weatherSaved) return false;
+  const age = Date.now() - weatherSaved.at;
+  return age >= 0 && age < (weatherSaved.weather ? WEATHER_FRESH : WEATHER_RETRY);
+}
+
+async function fetchWeather() {
+  const params = new URLSearchParams({
+    key: keys.maps, "location.latitude": TEL_AVIV.lat, "location.longitude": TEL_AVIV.lng, languageCode: "he"
+  });
+  const response = await fetch(WEATHER_URL + "?" + params, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error("מזג אוויר: " + response.status);
+  const data = await response.json();
+  const weather = {
+    degrees: Math.round(data.temperature.degrees),
+    type: data.weatherCondition.type,
+    sky: data.weatherCondition.description.text,
+    rainChance: data.precipitation?.probability?.percent ?? 0,
+    wind: Math.round(data.wind?.speed?.value ?? 0),
+    daytime: data.isDaytime
+  };
+  if (!Number.isFinite(weather.degrees) || !weather.type || !weather.sky) throw new Error("מזג אוויר: תשובה לא מלאה");
+  return weather;
+}
+
+// מביא מזג אוויר רק אם מה ששמור כבר ישן. אף פעם לא נכשל: בלי מזג אוויר פשוט ממשיכים.
+async function updateWeather() {
+  if (!keys.maps) return;
+  if (!savedIsFresh()) readSavedWeather(); // אולי לשונית אחרת כבר עדכנה
+  if (!savedIsFresh()) {
+    weatherRequest ||= fetchWeather()
+      .catch((error) => {
+        console.warn(error.message);
+        return null;
+      })
+      .then((weather) => {
+        weatherSaved = { at: Date.now(), weather };
+        weatherRequest = null;
+        try {
+          localStorage.setItem(WEATHER_STORAGE, JSON.stringify(weatherSaved));
+        } catch { /* נשאר בזיכרון של העמוד */ }
+      });
+    showConditions();
+    await weatherRequest;
+  }
+  showConditions();
+}
+
+// כשאין מזג אוויר: חישוב מקורב (עד כרבע שעה) אם השמש בתל אביב מתחת לאופק
+function sunIsDown(date) {
+  const rad = Math.PI / 180;
+  const day = (date - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86400000;
+  const tilt = -23.44 * Math.cos((2 * Math.PI * (day + 10)) / 365) * rad;
+  const angle = (15 * (date.getUTCHours() + date.getUTCMinutes() / 60 - 12) + TEL_AVIV.lng) * rad;
+  const lat = TEL_AVIV.lat * rad;
+  const height = Math.sin(lat) * Math.sin(tilt) + Math.cos(lat) * Math.cos(tilt) * Math.cos(angle);
+  return height < Math.sin(-0.83 * rad);
+}
+
+// המצב עכשיו, ולמה לא שולחים לים (אם לא)
+function getConditions() {
+  const weather = weatherSaved?.weather || null;
+  const time = timeNow();
+  const imagined = $("rainToggle").checked;
+  const rainType = weather && /RAIN|SHOWER|THUNDER|HAIL/.test(weather.type) && !/CHANCE|SNOW_SHOWERS/.test(weather.type);
+  const dark = typeof weather?.daytime === "boolean" ? !weather.daytime : sunIsDown(new Date());
+
+  const noSea = [];
+  if (imagined) noSea.push("גשם (בכאילו)");
+  else if (rainType) noSea.push("גשם");
+  else if (weather && weather.rainChance >= RAIN_CHANCE) noSea.push(`סיכוי של ${weather.rainChance}% לגשם`);
+  if (weather && weather.wind >= STRONG_WIND) noSea.push(`רוח חזקה של ${weather.wind} קמ"ש`);
+  if (dark) noSea.push("חושך");
+  return { weather, time, imagined, dark, noSea };
+}
+
+function showConditions() {
+  const { weather, time, noSea } = getConditions();
+  const box = $("weatherNow");
+  $("clock").textContent = time;
+  let text;
+  let state = "";
+  if (weatherRequest) {
+    text = "בודק מזג אוויר...";
+    state = " loading";
+  } else if (weather) text = `${weather.degrees}°, ${weather.sky}`;
+  else {
+    text = keys.maps ? "מזג האוויר לא נטען. המדריך ממשיך בלעדיו." : "אין מזג אוויר, כי חסר מפתח למפה.";
+    state = " failed";
+  }
+  if (box.textContent !== text) box.textContent = text;
+  box.className = "weather-now" + state;
+
+  const note = noSea.length ? `לא שולחים עכשיו לים: ${noSea.join(", ")}.` : "";
+  if ($("seaNote").textContent !== note) $("seaNote").textContent = note;
+}
+
+// מה ש-Gemini מקבל יחד עם השאלה
+function describeConditions({ weather, time, imagined, dark, noSea }) {
+  const lines = [`התנאים בתל אביב ברגע השאלה: השעה ${time}, ${dark ? "חושך" : "אור יום"}.`];
+  if (weather && imagined) lines.push(`${weather.degrees} מעלות, רוח ${weather.wind} קמ"ש.`);
+  else if (weather) lines.push(`${weather.degrees} מעלות, ${weather.sky}, סיכוי לגשם ${weather.rainChance}%, רוח ${weather.wind} קמ"ש.`);
+  else if (!imagined) lines.push("אין נתוני מזג אוויר. אל תתייחס למזג האוויר בתשובה.");
+  if (imagined) lines.push("המשתמש ביקש לבדוק מה קורה אם יורד גשם. התייחס לזה כאילו יורד גשם עכשיו.");
+  if (noSea.length) lines.push(`החופים הורדו מהרשימה בגלל: ${noSea.join(", ")}. אל תמליץ על הים.`);
+  return lines.join("\n");
+}
 
 /* ========== הרשימה והסינון ========== */
 let currentFilter = "all";
@@ -493,17 +626,20 @@ function showOnMap(place) {
 
 /* ========== הצ'אט עם Gemini ========== */
 let chatHistory = [];
+let lastQuestion = "";
 
-const INSTRUCTIONS = `אתה מדריך טיולים בתל אביב. ענה על השאלה האחרונה של המשתמש, בהתחשב בשיחה עד עכשיו.
+const buildInstructions = (places) => `אתה מדריך טיולים בתל אביב. ענה על השאלה האחרונה של המשתמש, בהתחשב בשיחה עד עכשיו.
 בחר בדיוק מקום אחד מהרשימה, המתאים ביותר לשאלה. אל תמליץ על מקומות שלא ברשימה.
 אם השאלה לא קשורה לטיול, אמור זאת בקצרה והצע מקום אחד מהרשימה.
-אל תמציא שעות פתיחה, מחירים או מזג אוויר נוכחי.
+אל תמציא שעות פתיחה או מחירים. על מזג האוויר והשעה הסתמך רק על התנאים שמצורפים לשאלה האחרונה, ולא על תנאים משאלות קודמות.
+התחשב בתנאים בבחירה, והסבר ב-answer במשפט קצר איך מזג האוויר או השעה השפיעו עליה. בגשם העדף מקום מקורה.
+אם המשתמש ביקש ים והחופים הורדו מהרשימה, אמור למה לא כדאי עכשיו והצע מקום אחר.
 בשאלות על קניות בחר מקום מקטגוריית שופינג לפי מה שנמכר בו (sells) ולפי סוג המקום (kind) אם המשתמש ביקש.
 ענה ישר ולעניין. אם שאלו איפה יש חנויות או מה השמות שלהן, ציין ב-answer את השמות המדויקים והכתובות (address) של 2 עד 4 חנויות מתאימות מהרשימה, ושים את כל שאר המקומות המתאימים ב-moreIds.
 מותר לציין רק שמות של חנויות שמופיעות ברשימה. אם אין ברשימה חנות מתאימה, אמור במפורש שאין לך שם של חנות, והפנה לרחוב או לקניון המתאים ביותר.
 החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"placeId": "ה-id של המקום מהרשימה", "answer": "תשובה בעברית, עד שלושה משפטים קצרים", "moreIds": ["id של עוד מקומות מהרשימה שמתאימים לשאלה, או רשימה ריקה"]}
 רשימת המקומות:
-${JSON.stringify(PLACES.map((place) => ({
+${JSON.stringify(places.map((place) => ({
   id: place.id, name: place.name, category: CATEGORY_NAMES[place.category],
   description: place.description, suitableForKids: place.kids,
   kind: place.kind && (place.kind === "mall" ? "קניון" : "חנויות רחוב"),
@@ -564,7 +700,7 @@ async function callModel(model, contents, instructions) {
 }
 
 // מוצא את ה-JSON גם אם יש טקסט לפניו או אחריו, ומוודא שהמקום ברשימה
-function parseAnswer(text) {
+function parseAnswer(text, places) {
   for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
     for (let end = text.lastIndexOf("}"); end > start; end = text.lastIndexOf("}", end - 1)) {
       let data;
@@ -573,10 +709,10 @@ function parseAnswer(text) {
       } catch {
         continue;
       }
-      const place = PLACES.find((item) => item.id === data.placeId);
+      const place = places.find((item) => item.id === data.placeId);
       if (place && typeof data.answer === "string" && data.answer.trim()) {
         const moreIds = Array.isArray(data.moreIds) ? data.moreIds : [];
-        const more = PLACES.filter((item) => item !== place && moreIds.includes(item.id));
+        const more = places.filter((item) => item !== place && moreIds.includes(item.id));
         return { place, answer: data.answer.trim(), more };
       }
     }
@@ -595,10 +731,14 @@ async function askModel(contents, instructions) {
 }
 
 async function askGuide(question) {
-  const userMessage = { role: "user", parts: [{ text: question }] };
+  await updateWeather();
+  const conditions = getConditions();
+  // בגשם, ברוח חזקה או בחושך החופים לא נשלחים בכלל
+  const places = conditions.noSea.length ? PLACES.filter((place) => place.category !== "beach") : PLACES;
+  const userMessage = { role: "user", parts: [{ text: question }, { text: describeConditions(conditions) }] };
   const contents = [...chatHistory, userMessage];
 
-  const result = parseAnswer(await askModel(contents, INSTRUCTIONS));
+  const result = parseAnswer(await askModel(contents, buildInstructions(places)), places);
   if (result.place.category === "shopping" && !result.more.length) {
     // המדריך החזיר מקום אחד בלבד: משלימים מהחיפוש שלנו, אם הוא מצא התאמה מלאה
     const { found, exact } = matchShops(question, "all");
@@ -643,6 +783,7 @@ $("askForm").addEventListener("submit", async (event) => {
   }
 
   stopVoice();
+  lastQuestion = question;
   button.disabled = $("shopAsk").disabled = $("micButton").disabled = true;
   if (byVoice) setVoiceState("thinking", "חושב...");
   showAnswer(question, "המדריך חושב...");
@@ -662,6 +803,12 @@ $("askForm").addEventListener("submit", async (event) => {
   } finally {
     button.disabled = $("shopAsk").disabled = $("micButton").disabled = false;
   }
+});
+
+// המתג "מה אם יורד גשם?" מחזיר את השאלה האחרונה, כדי לשאול שוב בלחיצה אחת
+$("rainToggle").addEventListener("change", () => {
+  showConditions();
+  if (lastQuestion && !$("question").value.trim()) $("question").value = lastQuestion;
 });
 
 /* ========== שיחה בקול ========== */
@@ -1325,9 +1472,16 @@ $("photoClear").addEventListener("click", () => {
 /* ========== מתחילים ========== */
 buildList();
 if (!keys.gemini) {
-  $("askForm").hidden = true;
+  $("askForm").hidden = $("rainBox").hidden = true;
   $("chatNotice").textContent = "חסר מפתח לצ'אט. לוחצים על \"החלפת מפתחות\" ומדביקים אותו.";
   $("chatNotice").hidden = false;
 }
 loadMap();
+readSavedWeather();
+showConditions();
+updateWeather();
+setInterval(() => {
+  showConditions(); // השעון
+  if (!document.hidden) updateWeather(); // בקשה יוצאת רק אם עברה חצי שעה
+}, 10000);
 if (!keys.maps && !keys.gemini) openSetup();

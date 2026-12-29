@@ -11,6 +11,12 @@
 
   <!-- העמודה הבהירה בצד ימין -->
   <main class="panel">
+    <!-- מזג האוויר והשעה, תמיד למעלה -->
+    <div class="weather-bar">
+      <span id="weatherNow" class="weather-now" role="status"></span>
+      <span id="clock" class="clock" aria-label="השעה בתל אביב"></span>
+    </div>
+
     <h1>מדריך טיולים חכם לתל אביב</h1>
     <p class="intro">בחרו מקום או שאלו את המדריך, והמפה תגיע אליו.</p>
 
@@ -20,6 +26,15 @@
       <p id="answerText"></p>
       <ul id="answerPlaces" class="answer-places"></ul>
     </section>
+
+    <div id="rainBox" class="rain-box">
+      <label class="rain-switch">
+        <input id="rainToggle" type="checkbox" role="switch">
+        <span class="track" aria-hidden="true"></span>
+        מה אם יורד גשם?
+      </label>
+      <p id="seaNote" class="sea-note" role="status"></p>
+    </div>
 
     <form id="askForm" class="ask">
       <label for="question">שאלו את המדריך</label>

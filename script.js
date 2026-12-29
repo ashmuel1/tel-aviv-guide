@@ -25,10 +25,65 @@ const PLACES = [
   { id: "eretz-israel", name: "מוזיאון ארץ ישראל", en: "Eretz Israel Museum", short: "ארץ ישראל", category: "culture", lat: 32.1028, lng: 34.7956, kids: true,
     description: "ארכאולוגיה, היסטוריה ותרבות הארץ, עם ביתנים ושטח פתוח." },
   { id: "clock-tower", name: "מגדל השעון ביפו", en: "Jaffa Clock Tower", short: "מגדל השעון", category: "culture", lat: 32.0556, lng: 34.7566, kids: true,
-    description: "מגדל היסטורי מתחילת המאה ה-20, בכניסה ליפו העתיקה." }
+    description: "מגדל היסטורי מתחילת המאה ה-20, בכניסה ליפו העתיקה." },
+
+  // שופינג: kind הוא street (חנויות רחוב) או mall (קניון), ו-sells הוא מה אפשר למצוא שם (לפי GOODS למטה)
+  { id: "dizengoff-center", name: "דיזנגוף סנטר", en: "Dizengoff Center", short: "דיזנגוף סנטר", category: "shopping", kind: "mall", lat: 32.0752, lng: 34.7746, kids: true,
+    sells: ["fashion", "shoes", "books", "games", "toys", "beauty", "electronics", "gifts"],
+    description: "קניון ותיק במרכז העיר, עם רשתות לצד חנויות קטנות ומיוחדות." },
+  { id: "azrieli", name: "קניון עזריאלי", en: "Azrieli Mall", short: "עזריאלי", category: "shopping", kind: "mall", lat: 32.0747, lng: 34.7918, kids: true,
+    sells: ["fashion", "shoes", "sport", "jewelry", "beauty", "electronics", "toys", "books", "home"],
+    description: "קניון גדול וממוזג מתחת למגדלי עזריאלי, ליד תחנת הרכבת השלום." },
+  { id: "tlv-mall", name: "קניון TLV", en: "TLV Fashion Mall", short: "קניון TLV", category: "shopping", kind: "mall", lat: 32.0686, lng: 34.7841, kids: true,
+    sells: ["fashion", "designers", "shoes", "sport", "beauty"],
+    description: "קניון שמתמקד באופנה, קרוב לשרונה." },
+  { id: "ramat-aviv", name: "קניון רמת אביב", en: "Ramat Aviv Mall", short: "רמת אביב", category: "shopping", kind: "mall", lat: 32.1122, lng: 34.7958, kids: true,
+    sells: ["fashion", "luxury", "shoes", "jewelry", "beauty", "toys"],
+    description: "קניון בצפון העיר, עם מותגי אופנה ויוקרה." },
+  { id: "sheinkin", name: "רחוב שינקין", en: "Sheinkin Street", short: "שינקין", category: "shopping", kind: "street", lat: 32.0691, lng: 34.7733, kids: false,
+    sells: ["fashion", "shoes", "jewelry", "gifts"],
+    description: "רחוב צעיר עם חנויות בגדים, אקססוריז ובתי קפה." },
+  { id: "dizengoff-street", name: "רחוב דיזנגוף", en: "Dizengoff Street", short: "דיזנגוף", category: "shopping", kind: "street", lat: 32.0863, lng: 34.7750, kids: false,
+    sells: ["fashion", "designers", "bridal", "shoes", "jewelry"],
+    description: "החלק הצפוני של הרחוב, עם בוטיקים, מעצבים ישראלים ושמלות כלה." },
+  { id: "nahalat-binyamin", name: "נחלת בנימין", en: "Nahalat Binyamin", short: "נחלת בנימין", category: "shopping", kind: "street", lat: 32.0683, lng: 34.7700, kids: true,
+    sells: ["fabrics", "crafts", "gifts", "jewelry", "fashion"],
+    description: "מדרחוב עם חנויות בדים, ופעמיים בשבוע גם יריד של אמנים ויוצרים." },
+  { id: "flea-market", name: "שוק הפשפשים", en: "Jaffa Flea Market", short: "שוק הפשפשים", category: "shopping", kind: "street", lat: 32.0536, lng: 34.7563, kids: false,
+    sells: ["vintage", "furniture", "home", "jewelry", "gifts", "designers"],
+    description: "סמטאות ביפו עם יד שנייה, עתיקות ורהיטים, לצד בוטיקים ומסעדות." },
+  { id: "kikar-hamedina", name: "כיכר המדינה", en: "Kikar HaMedina", short: "כיכר המדינה", category: "shopping", kind: "street", lat: 32.0869, lng: 34.7898, kids: false,
+    sells: ["luxury", "fashion", "designers", "shoes", "jewelry"],
+    description: "חנויות יוקרה סביב הכיכר. באזור יש עבודות בנייה, אז כדאי לבדוק מראש מה פתוח." },
+  { id: "herzl-street", name: "רחוב הרצל", en: "Herzl Street", short: "הרצל", category: "shopping", kind: "street", lat: 32.0573, lng: 34.7707, kids: false,
+    sells: ["furniture", "home"],
+    description: "החלק הדרומי של הרחוב, עם חנויות רהיטים ועיצוב הבית." }
 ];
 
-const CATEGORY_NAMES = { food: "אוכל", beach: "חופים", culture: "תרבות" };
+/* מה אפשר לקנות. words הן מילים שאנשים מחפשים. חסרה מילה? מוסיפים אותה כאן. */
+const GOODS = {
+  fashion: { label: "בגדים", words: "בגדים בגד אופנה הלבשה חולצה מכנסיים ג'ינס שמלה חצאית מעיל סוודר טישרט" },
+  designers: { label: "מעצבים", words: "מעצבים מעצב מעצבת עיצוב בוטיק" },
+  luxury: { label: "מותגי יוקרה", words: "יוקרה יוקרתי מותגים מותג" },
+  bridal: { label: "שמלות כלה וערב", words: "כלה כלות חתונה ערב שמלה חתן" },
+  shoes: { label: "נעליים", words: "נעליים נעל סנדלים מגפיים כפכפים סניקרס עקבים" },
+  sport: { label: "ספורט", words: "ספורט ריצה כושר אימון נעלי-ספורט" },
+  jewelry: { label: "תכשיטים ואקססוריז", words: "תכשיטים תכשיט טבעת שרשרת עגילים צמיד שעון תיק תיקים ארנק חגורה כובע משקפיים אקססוריז אביזרים" },
+  beauty: { label: "קוסמטיקה", words: "קוסמטיקה איפור בושם בשמים טיפוח קרם" },
+  electronics: { label: "אלקטרוניקה", words: "אלקטרוניקה טלפון סלולרי מחשב אוזניות מטען גאדג'ט חשמל" },
+  books: { label: "ספרים", words: "ספרים ספר קריאה מחברת" },
+  toys: { label: "צעצועים", words: "צעצועים צעצוע לגו בובה ילדים תינוק" },
+  games: { label: "קומיקס ומשחקים", words: "קומיקס אנימה מנגה משחקים משחק קלפים" },
+  gifts: { label: "מתנות", words: "מתנות מתנה מזכרות מזכרת" },
+  fabrics: { label: "בדים", words: "בדים בד תפירה כפתורים" },
+  crafts: { label: "עבודות יד", words: "יוצרים אמנים אמנות קרמיקה עבודת-יד ציור" },
+  vintage: { label: "יד שנייה ועתיקות", words: "וינטג' וינטאג' עתיקות עתיק יד-שנייה יד-שניה תקליטים אספנות" },
+  furniture: { label: "רהיטים", words: "רהיטים רהיט ריהוט ספה שולחן כיסא מיטה ארון" },
+  home: { label: "עיצוב הבית", words: "בית מטבח מנורה תאורה שטיח כלי-בית מצעים דקורציה" }
+};
+const goodsOf = (place) => (place.sells || []).map((key) => GOODS[key].label);
+
+const CATEGORY_NAMES = { food: "אוכל", beach: "חופים", culture: "תרבות", shopping: "שופינג" };
 const TEL_AVIV = { lat: 32.0785, lng: 34.7765 };
 
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -118,7 +173,14 @@ let currentFilter = "all";
 let selectedId = null;
 const listButtons = new Map();
 
-const isVisible = (place) => currentFilter === "all" || place.category === currentFilter;
+function isVisible(place) {
+  if (currentFilter === "all") return true;
+  if (place.category !== currentFilter) return false;
+  return currentFilter !== "shopping" || shopMatches.has(place.id);
+}
+
+// שם הצבע ב-style.css
+const colorClass = (place) => (place.category === "shopping" ? "shopping-place" : place.category);
 
 function buildList() {
   for (const place of PLACES) {
@@ -130,8 +192,13 @@ function buildList() {
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = place.category;
+    button.className = colorClass(place);
     button.append(name, english);
+    if (place.sells) {
+      const goods = document.createElement("span");
+      goods.textContent = goodsOf(place).join(" · ");
+      button.append(goods);
+    }
     button.addEventListener("click", () => selectPlace(place));
 
     const item = document.createElement("li");
@@ -146,6 +213,12 @@ function setFilter(filter) {
   for (const button of $("filters").children) {
     button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
   }
+  $("shopping").hidden = filter !== "shopping";
+  refreshPlaces();
+}
+
+// מציג ברשימה ובמפה רק את המקומות שמתאימים לסינון
+function refreshPlaces() {
   for (const place of PLACES) {
     const visible = isVisible(place);
     listButtons.get(place.id).parentElement.hidden = !visible;
@@ -162,7 +235,10 @@ $("filters").addEventListener("click", (event) => {
 
 function selectPlace(place) {
   selectedId = place.id;
-  if (!isVisible(place)) setFilter("all");
+  if (!isVisible(place)) {
+    if (place.category === currentFilter) clearShopSearch();
+    else setFilter("all");
+  }
 
   for (const { id } of PLACES) {
     const selected = id === selectedId;
@@ -176,6 +252,82 @@ function selectPlace(place) {
   }
   showOnMap(place);
 }
+
+/* ========== טאב השופינג ========== */
+let shopKind = "all";
+let shopMatches = new Set(PLACES.filter((place) => place.kind).map((place) => place.id));
+
+const FILLER_WORDS = new Set(("אני אנחנו מחפש מחפשת מחפשים רוצה רוצים צריך צריכה לקנות קניות לקנייה איפה אפשר יש " +
+  "חנות חנויות של עם לי לנו את זה משהו קצת טוב טובה טובים יפה יפים חדש חדשה חדשים בתל אביב או גם").split(" ").map(simplify));
+
+// "נעליים", "נעלי" ו"נעל" הופכות לאותה צורה, כדי שהחיפוש ימצא את כולן
+function simplify(word) {
+  const letters = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+    .replace(/[ךםןףץ]/g, (letter) => "כמנפצ"["ךםןףץ".indexOf(letter)]);
+  const short = letters.replace(/(יימ|ימ|יות|ות|ה|ת|י)$/, "");
+  return short.length >= 3 ? short : letters; // מילים קצרות כמו "כלה" ו"כלי" לא מקצרים
+}
+
+const splitWords = (text) => text.split(/[\s,.?!\-־/]+/).filter((word) => simplify(word));
+
+function wordsMatch(searched, known) {
+  // גם עם ה, ל או ב בהתחלה: "לילדים", "הבית"
+  const options = [searched];
+  if (/^[הלב]/.test(searched) && searched.length >= 3) options.push(searched.slice(1));
+  return options.map(simplify).some((option) => option === known || (option.length >= 3 && known.startsWith(option)));
+}
+
+const shopWords = new Map(PLACES.filter((place) => place.kind).map((place) => [
+  place.id,
+  splitWords([place.name, place.en, place.kind === "mall" ? "קניון קניונים" : "רחוב שוק", ...place.sells.flatMap((key) => [GOODS[key].label, GOODS[key].words])].join(" ")).map(simplify)
+]));
+
+function findShops(query, kind) {
+  const shops = PLACES.filter((place) => place.kind && (kind === "all" || place.kind === kind));
+  const allWords = splitWords(query);
+  const words = allWords.filter((word) => !FILLER_WORDS.has(simplify(word)));
+  if (!words.length) return query.trim() && !allWords.length ? [] : shops;
+  const has = (place) => (word) => shopWords.get(place.id).some((known) => wordsMatch(word, known));
+  const all = shops.filter((place) => words.every(has(place)));
+  return all.length ? all : shops.filter((place) => words.some(has(place)));
+}
+
+function updateShopSearch() {
+  const query = $("shopSearch").value.trim();
+  const found = findShops(query, shopKind);
+  shopMatches = new Set(found.map((place) => place.id));
+  for (const button of $("shopKinds").children) {
+    button.setAttribute("aria-pressed", String(button.dataset.kind === shopKind));
+  }
+
+  if (!found.length) $("shopStatus").textContent = "לא מצאנו מקום מתאים ברשימה. נסו מילה אחרת.";
+  else if (query) $("shopStatus").textContent = found.length === 1 ? "נמצא מקום אחד" : `נמצאו ${found.length} מקומות`;
+  else $("shopStatus").textContent = "";
+
+  $("shopAsk").hidden = !query || !keys.gemini;
+  $("shopAsk").textContent = `לשאול את המדריך על "${query}"`;
+  refreshPlaces();
+}
+
+function clearShopSearch() {
+  $("shopSearch").value = "";
+  shopKind = "all";
+  updateShopSearch();
+}
+
+$("shopSearch").addEventListener("input", updateShopSearch);
+$("shopKinds").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  shopKind = button.dataset.kind;
+  updateShopSearch();
+});
+$("shopAsk").addEventListener("click", () => {
+  const where = { all: "", street: " בחנויות רחוב", mall: " בקניון" }[shopKind];
+  $("question").value = `אני רוצה לקנות${where}: ${$("shopSearch").value.trim()}. לאן כדאי ללכת?`;
+  $("askForm").requestSubmit();
+  $("answerBox").scrollIntoView({ block: "nearest" });
+});
 
 /* ========== המפה ========== */
 let map = null;
@@ -216,7 +368,7 @@ window.initMap = function () {
 
   for (const place of PLACES) {
     const sign = document.createElement("div");
-    sign.className = "marker " + place.category;
+    sign.className = "marker " + colorClass(place);
     sign.textContent = place.short;
 
     const marker = new google.maps.marker.AdvancedMarkerElement({
@@ -256,7 +408,13 @@ function showOnMap(place) {
   kids.textContent = place.kids ? "מתאים לילדים" : "פחות מתאים לילדים";
   const content = document.createElement("div");
   content.className = "info";
-  content.append(description, kids);
+  content.append(description);
+  if (place.sells) {
+    const goods = document.createElement("p");
+    goods.textContent = "מה יש: " + goodsOf(place).join(", ");
+    content.append(goods);
+  }
+  content.append(kids);
 
   map.setZoom(15);
   map.panTo({ lat: place.lat, lng: place.lng });
@@ -271,11 +429,14 @@ const INSTRUCTIONS = `אתה מדריך טיולים בתל אביב. ענה ע�
 בחר בדיוק מקום אחד מהרשימה, המתאים ביותר לשאלה. אל תמליץ על מקומות שלא ברשימה.
 אם השאלה לא קשורה לטיול, אמור זאת בקצרה והצע מקום אחד מהרשימה.
 אל תמציא שעות פתיחה, מחירים או מזג אוויר נוכחי.
+בשאלות על קניות בחר מקום מקטגוריית שופינג לפי מה שנמכר בו (sells) ולפי סוג המקום (kind) אם המשתמש ביקש, ואל תמציא שמות של חנויות.
 החזר רק JSON, בלי שום טקסט נוסף, במבנה: {"placeId": "ה-id של המקום מהרשימה", "answer": "תשובה בעברית, עד שני משפטים קצרים"}
 רשימת המקומות:
 ${JSON.stringify(PLACES.map((place) => ({
   id: place.id, name: place.name, category: CATEGORY_NAMES[place.category],
-  description: place.description, suitableForKids: place.kids
+  description: place.description, suitableForKids: place.kids,
+  kind: place.kind && (place.kind === "mall" ? "קניון" : "חנויות רחוב"),
+  sells: place.sells && goodsOf(place)
 })))}`;
 
 // שגיאה עם סוג, כדי לדעת איזו הודעה להציג
@@ -384,7 +545,7 @@ $("askForm").addEventListener("submit", async (event) => {
     return;
   }
 
-  button.disabled = true;
+  button.disabled = $("shopAsk").disabled = true;
   showAnswer(question, "המדריך חושב...");
   try {
     const { place, answer } = await askGuide(question);
@@ -396,7 +557,7 @@ $("askForm").addEventListener("submit", async (event) => {
     showAnswer(question, CHAT_MESSAGES[error.type] || CHAT_MESSAGES.other);
     if (error.type === "key") rejectKey("gemini", "המפתח לצ'אט נדחה. מעתיקים אותו מחדש ומדביקים.");
   } finally {
-    button.disabled = false;
+    button.disabled = $("shopAsk").disabled = false;
   }
 });
 

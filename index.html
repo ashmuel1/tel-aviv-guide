@@ -34,7 +34,21 @@
       <button type="button" data-filter="food" aria-pressed="false">אוכל</button>
       <button type="button" data-filter="beach" aria-pressed="false">חופים</button>
       <button type="button" data-filter="culture" aria-pressed="false">תרבות</button>
+      <button type="button" data-filter="shopping" aria-pressed="false">שופינג</button>
     </div>
+
+    <!-- מופיע רק בטאב "שופינג" -->
+    <section id="shopping" class="shopping" aria-label="חיפוש חנויות" hidden>
+      <label for="shopSearch">מה מחפשים?</label>
+      <input id="shopSearch" type="search" placeholder="למשל: נעליים, מתנה, בדים" autocomplete="off" maxlength="80">
+      <div id="shopKinds" class="shop-kinds" role="group" aria-label="סוג המקום">
+        <button type="button" data-kind="all" aria-pressed="true">הכול</button>
+        <button type="button" data-kind="street" aria-pressed="false">חנויות רחוב</button>
+        <button type="button" data-kind="mall" aria-pressed="false">קניונים</button>
+      </div>
+      <p id="shopStatus" class="shop-status" role="status"></p>
+      <button id="shopAsk" type="button" class="shop-ask" hidden></button>
+    </section>
 
     <ul id="placeList" class="places"></ul>
 
